@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Logistics Toolbox V7.3 — Logistics Senawang</title>
+<title>Logistics Toolbox V7.11 — Logistics Senawang</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 <style>
 :root {
@@ -1404,7 +1404,7 @@ body {
 
 <div class="top-header">
  <div class="header-row1" style="align-items:center;">
- <h1 class="brand-title">&#x1F4E6; Logistics Toolbox <span class="v-badge">V7.3</span></h1>
+ <h1 class="brand-title">&#x1F4E6; Logistics Toolbox <span class="v-badge">V7.11</span></h1>
  <span class="count-pill" id="headerCountPill">20 REKOD</span>
  </div>
  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px;">
@@ -1933,7 +1933,7 @@ body {
  <li>Tekan <strong>Deploy &rarr; Manage deployments &rarr; Edit &rarr; New version</strong> &rarr; <strong>Deploy</strong>.</li>
  <li>Salin <strong>Web app URL</strong> (<code>.../exec</code>) &amp; tampal dalam kotak di atas!</li>
  </ol>
- <button type="button" class="btn-sm-card" style="margin-bottom:6px;width:100%;" onclick="copyAppsScriptCode()">&#x1F4CB; Salin Kod Google Apps Script (Logistics Toolbox V7.3)</button>
+ <button type="button" class="btn-sm-card" style="margin-bottom:6px;width:100%;" onclick="copyAppsScriptCode()">&#x1F4CB; Salin Kod Google Apps Script (Logistics Toolbox V7.11)</button>
  <textarea id="appsScriptCodeArea" class="code-snippet-box" readonly onclick="this.select()">function doGet(e) {
  var ss = SpreadsheetApp.getActiveSpreadsheet();
  var out = {};
@@ -2163,7 +2163,7 @@ function doPost(e) {
  <div class="ai-drawer-sheet">
  <div class="ai-drawer-handle"></div>
  <div class="ai-drawer-head">
- <h3 class="ai-drawer-title" style="display:flex;align-items:center;gap:8px;">&#x2728; AI Quick Ask <span style="font-size:10px;background:#e0f2fe;color:#0284c7;padding:2px 6px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">Gudang Pintar V7.3 &#x2728;</span></h3>
+ <h3 class="ai-drawer-title" style="display:flex;align-items:center;gap:8px;">&#x2728; AI Quick Ask <span style="font-size:10px;background:#e0f2fe;color:#0284c7;padding:2px 6px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">Gudang Pintar V7.11 &#x2728;</span></h3>
  <button type="button" class="btn-del" onclick="closeAiQuickDrawer()">&times;</button>
  </div>
 
@@ -3935,7 +3935,7 @@ function copyKombinasiItemWA(idx) {
  const r = renderedKombinasiSlice[idx];
  if (!r) return;
  const lines = [
- `*Rujukan Log Kombinasi (Logistics Toolbox V7.3)*`,
+ `*Rujukan Log Kombinasi (Logistics Toolbox V7.11)*`,
  `Kod Produk: *${r.kod}*`,
  `Saiz Asas: ${r.saiz || '-'} | Kenderaan: *${r.kenderaan || '-'}*`,
  `Kombinasi: ${r.kombinasi || '-'}`
@@ -4183,7 +4183,7 @@ function copyAnggaranWA() {
  const p20 = document.getElementById('res20Pcs').textContent.trim();
  const w20 = document.getElementById('res20Weight').textContent.trim();
  const lines = [
- `*Anggaran Muatan Kontena (Logistics Toolbox V7.3)*`,
+ `*Anggaran Muatan Kontena (Logistics Toolbox V7.11)*`,
  `Dimensi: ${L}m (L) x ${W}m (W) x ${H}m (H)`,
  `Container 40'HC: *${p40}* (Julat: ${r40})${w40 !== '-' ? ' | Berat: ' + w40 : ''}`,
  `Container 20': *${p20}*${w20 !== '-' ? ' | Berat: ' + w20 : ''}`
@@ -4245,18 +4245,30 @@ function filterValidMultiItems(validItems, query) {
  });
 }
 
+function formatItemCodeWithSize(item) {
+ if (!item) return '';
+ const codeStr = str(item.code || item.article);
+ const sizeStr = str(item.size);
+ if (!sizeStr) return codeStr;
+ const codeNorm = normSizeKey(codeStr);
+ const sizeNorm = normSizeKey(sizeStr);
+ if (sizeNorm && codeNorm.includes(sizeNorm)) return codeStr;
+ return `${codeStr} • ${sizeStr}`;
+}
+
 function buildFilteredOptionsHtml(validItems, filteredPairs, selectedIdx, targetMode = 'CONT') {
  const fmtOpt = (item) => {
  const isEst = Boolean(item.isEstimated || (item.status && String(item.status).toLowerCase().includes('anggaran')));
  const tag = isEst ? ' (Anggaran)' : '';
+ const labelText = esc(formatItemCodeWithSize(item));
  if (targetMode !== 'CONT') {
  const cap = getTruckCapForCatalogItem(item, targetMode);
  const tMeta = TRUCK_META.find(t => t.key === targetMode);
  const tShort = tMeta ? tMeta.label : targetMode;
- return `${esc(item.code)}${tag} [${tShort}: ${cap ? cap + ' unit' : 'Tiada rekod'}]`;
+ return `${labelText}${tag} [${tShort}: ${cap ? cap + ' unit' : 'Tiada rekod'}]`;
  }
  const ec = getEffectiveContainerCap(item);
- return `${esc(item.code)}${tag} [40':${ec.c40||'-'} | 20':${ec.c20||'-'}]`;
+ return `${labelText}${tag} [40':${ec.c40||'-'} | 20':${ec.c20||'-'}]`;
  };
  const hasSelectedInFiltered = filteredPairs.some(p => p.i === selectedIdx);
  let html = '';
@@ -4277,31 +4289,42 @@ function renderGabunganRows() {
  const clearBtn = document.getElementById('gabSearchClear');
  if (clearBtn) clearBtn.classList.toggle('visible', q.trim().length > 0);
 
- const filtered = filterValidMultiItems(validItems, q);
+ const rawFiltered = filterValidMultiItems(validItems, q);
+ const seenGabKeys = new Set();
+ const filtered = rawFiltered.filter(({ it }) => {
+ const ec = getEffectiveContainerCap(it);
+ const dupKey = `${normMatchToken(it.code)}|${normSizeKey(it.size)}|${ec.c40 || '-'}|${ec.c20 || '-'}`;
+ if (seenGabKeys.has(dupKey)) return false;
+ seenGabKeys.add(dupKey);
+ return true;
+ });
+ const uniqueValidItems = filtered.map(({ it }) => it);
+ const uniqueFilteredPairs = filtered.map(({ it }, uIdx) => ({ it, i: uIdx }));
+
  const statusEl = document.getElementById('gabSearchStatus');
  const picksEl = document.getElementById('gabQuickPicks');
 
  if (q.trim()) {
- statusEl.textContent = `Dijumpai ${filtered.length} daripada ${validItems.length} item (klik untuk tambah terus):`;
+ statusEl.textContent = `Dijumpai ${filtered.length} pilihan unik (daripada ${rawFiltered.length} rekod sepadan):`;
  if (filtered.length > 0) {
- picksEl.innerHTML = filtered.slice(0, 8).map(({ it, i }) => {
+ picksEl.innerHTML = filtered.slice(0, 8).map(({ it }, uIdx) => {
  const ec = getEffectiveContainerCap(it);
- return `<button type="button" class="qs-pick-btn" onclick="quickPickGabungan(${i})">+ ${esc(it.code)} <span style="opacity:0.8;">[40':${ec.c40||'-'} | 20':${ec.c20||'-'}]</span></button>`;
+ return `<button type="button" class="qs-pick-btn" onclick="quickPickGabungan(${uIdx})">+ ${esc(formatItemCodeWithSize(it))} <span style="opacity:0.8;">[40':${ec.c40||'-'} | 20':${ec.c20||'-'}]</span></button>`;
  }).join('') + (filtered.length > 8 ? `<span style="font-size:11px;color:#64748b;align-self:center;padding-left:4px;">+${filtered.length - 8} lagi dalam senarai...</span>` : '');
  } else {
  picksEl.innerHTML = `<span style="font-size:11.5px;color:#b91c1c;">Tiada item sepadan dengan "${esc(q.trim())}".</span>`;
  }
  } else {
- statusEl.textContent = `Menunjukkan semua ${validItems.length} item dalam senarai`;
+ statusEl.textContent = `Menunjukkan ${filtered.length} pilihan unik dalam senarai`;
  picksEl.innerHTML = '';
  }
 
  document.getElementById('gabunganRows').innerHTML = gabunganList.map((row, rIdx) => {
- if (!validItems[row.idx]) row.idx = 0;
+ if (!uniqueValidItems[row.idx]) row.idx = 0;
  return `
  <div class="mix-row">
  <select class="cat-select" onchange="gabunganList[${rIdx}].idx=parseInt(this.value);recalcGabungan()">
- ${buildFilteredOptionsHtml(validItems, filtered, row.idx, 'CONT')}
+ ${buildFilteredOptionsHtml(uniqueValidItems, uniqueFilteredPairs, row.idx, 'CONT')}
  </select>
  <input type="number" class="cat-num" value="${row.qty}" min="1" oninput="gabunganList[${rIdx}].qty=parseInt(this.value)||0;recalcGabungan()" onchange="gabunganList[${rIdx}].qty=parseInt(this.value)||0;recalcGabungan()">
  <button type="button" class="btn-del" onclick="gabunganList.splice(${rIdx},1);renderGabunganRows()">&times;</button>
@@ -4312,8 +4335,25 @@ function renderGabunganRows() {
  recalcGabungan();
 }
 
-function quickPickGabungan(itemIdx) {
+function getGabunganUniqueItems() {
+ const qEl = document.getElementById('gabSearch');
+ const q = qEl ? qEl.value : '';
  const validItems = getValidMultiItems(true);
+ const rawFiltered = filterValidMultiItems(validItems, q);
+ const seen = new Set();
+ return rawFiltered
+ .filter(({ it }) => {
+ const ec = getEffectiveContainerCap(it);
+ const dupKey = `${normMatchToken(it.code)}|${normSizeKey(it.size)}|${ec.c40 || '-'}|${ec.c20 || '-'}`;
+ if (seen.has(dupKey)) return false;
+ seen.add(dupKey);
+ return true;
+ })
+ .map(({ it }) => it);
+}
+
+function quickPickGabungan(itemIdx) {
+ const validItems = getGabunganUniqueItems();
  const it = validItems[itemIdx];
  if (!it) return;
  if (gabunganList.length >= 5) {
@@ -4322,7 +4362,7 @@ function quickPickGabungan(itemIdx) {
  }
  gabunganList.push({ idx: itemIdx, qty: 10 });
  renderGabunganRows();
- showToast(`Ditambah: ${it.code}`);
+ showToast(`Ditambah: ${formatItemCodeWithSize(it)}`);
 }
 
 function clearGabunganSearch() {
@@ -4330,43 +4370,67 @@ function clearGabunganSearch() {
  renderGabunganRows();
 }
 
-function renderCampuranRows() {
+function getCampuranUniqueFiltered() {
  const validItems = getValidMultiItems();
- const contVal = document.getElementById('mixContType').value;
+ const contEl = document.getElementById('mixContType');
+ const contVal = contEl ? contEl.value : '40';
  const targetMode = (contVal === '40' || contVal === '20') ? 'CONT' : contVal;
  const qEl = document.getElementById('mixSearch');
  const q = qEl ? qEl.value : '';
+
+ const rawFiltered = filterValidMultiItems(validItems, q);
+ const seenMixKeys = new Set();
+ const filtered = rawFiltered.filter(({ it }) => {
+ let capSig = '';
+ if (targetMode === 'CONT') {
+ const ec = getEffectiveContainerCap(it);
+ capSig = `C:${ec.c40 || '-'}|${ec.c20 || '-'}`;
+ } else {
+ const tCap = getTruckCapForCatalogItem(it, targetMode);
+ capSig = `T:${targetMode}:${tCap || '-'}`;
+ }
+ const dupKey = `${normMatchToken(it.code)}|${normSizeKey(it.size)}|${capSig}`;
+ if (seenMixKeys.has(dupKey)) return false;
+ seenMixKeys.add(dupKey);
+ return true;
+ });
+ const uniqueValidItems = filtered.map(({ it }) => it);
+ const uniqueFilteredPairs = filtered.map(({ it }, uIdx) => ({ it, i: uIdx }));
+ return { validItems, targetMode, q, rawFiltered, filtered, uniqueValidItems, uniqueFilteredPairs };
+}
+
+function renderCampuranRows() {
+ const { targetMode, q, rawFiltered, filtered, uniqueValidItems, uniqueFilteredPairs } = getCampuranUniqueFiltered();
  const clearBtn = document.getElementById('mixSearchClear');
  if (clearBtn) clearBtn.classList.toggle('visible', q.trim().length > 0);
 
- const filtered = filterValidMultiItems(validItems, q);
  const statusEl = document.getElementById('mixSearchStatus');
  const picksEl = document.getElementById('mixQuickPicks');
 
  if (q.trim()) {
- statusEl.textContent = `Dijumpai ${filtered.length} daripada ${validItems.length} item (klik untuk tambah terus):`;
+ statusEl.textContent = `Dijumpai ${filtered.length} pilihan unik (daripada ${rawFiltered.length} rekod sepadan):`;
  if (filtered.length > 0) {
- picksEl.innerHTML = filtered.slice(0, 8).map(({ it, i }) => {
+ picksEl.innerHTML = filtered.slice(0, 8).map(({ it }, uIdx) => {
  const ec = targetMode === 'CONT' ? getEffectiveContainerCap(it) : null;
  const capInfo = targetMode === 'CONT'
  ? `[40':${ec.c40||'-'} | 20':${ec.c20||'-'}]`
  : `[Kapasiti: ${getTruckCapForCatalogItem(it, targetMode) || '-'}]`;
- return `<button type="button" class="qs-pick-btn" onclick="quickPickCampuran(${i})">+ ${esc(it.code)} <span style="opacity:0.8;">${capInfo}</span></button>`;
+ return `<button type="button" class="qs-pick-btn" onclick="quickPickCampuran(${uIdx})">+ ${esc(formatItemCodeWithSize(it))} <span style="opacity:0.8;">${capInfo}</span></button>`;
  }).join('') + (filtered.length > 8 ? `<span style="font-size:11px;color:#64748b;align-self:center;padding-left:4px;">+${filtered.length - 8} lagi dalam senarai...</span>` : '');
  } else {
  picksEl.innerHTML = `<span style="font-size:11.5px;color:#b91c1c;">Tiada item sepadan dengan "${esc(q.trim())}".</span>`;
  }
  } else {
- statusEl.textContent = `Menunjukkan semua ${validItems.length} item dalam senarai`;
+ statusEl.textContent = `Menunjukkan ${filtered.length} pilihan unik dalam senarai`;
  picksEl.innerHTML = '';
  }
 
  document.getElementById('campuranRows').innerHTML = campuranList.map((row, rIdx) => {
- if (!validItems[row.idx]) row.idx = 0;
+ if (!uniqueValidItems[row.idx]) row.idx = 0;
  return `
  <div class="mix-row">
  <select class="cat-select" onchange="campuranList[${rIdx}].idx=parseInt(this.value);recalcCampuran()">
- ${buildFilteredOptionsHtml(validItems, filtered, row.idx, targetMode)}
+ ${buildFilteredOptionsHtml(uniqueValidItems, uniqueFilteredPairs, row.idx, targetMode)}
  </select>
  <input type="number" class="cat-num" value="${row.qty}" min="1" oninput="campuranList[${rIdx}].qty=parseInt(this.value)||0;recalcCampuran()" onchange="campuranList[${rIdx}].qty=parseInt(this.value)||0;recalcCampuran()">
  <button type="button" class="btn-del" onclick="campuranList.splice(${rIdx},1);renderCampuranRows()">&times;</button>
@@ -4378,8 +4442,8 @@ function renderCampuranRows() {
 }
 
 function quickPickCampuran(itemIdx) {
- const validItems = getValidMultiItems();
- const it = validItems[itemIdx];
+ const { uniqueValidItems } = getCampuranUniqueFiltered();
+ const it = uniqueValidItems[itemIdx];
  if (!it) return;
  if (campuranList.length >= 5) {
  showToast('Maksimum 5 baris item. Tukar terus pada kotak pilihan baris.');
@@ -4387,7 +4451,7 @@ function quickPickCampuran(itemIdx) {
  }
  campuranList.push({ idx: itemIdx, qty: 10 });
  renderCampuranRows();
- showToast(`Ditambah: ${it.code}`);
+ showToast(`Ditambah: ${formatItemCodeWithSize(it)}`);
 }
 
 function clearCampuranSearch() {
@@ -4412,16 +4476,12 @@ function addGabunganRow() {
 
 function addCampuranRow() {
  if (campuranList.length >= 5) { showToast('Maksimum 5 baris item.'); return; }
- const validItems = getValidMultiItems();
- const q = document.getElementById('mixSearch') ? document.getElementById('mixSearch').value : '';
- const filtered = filterValidMultiItems(validItems, q);
- const defaultIdx = filtered.length > 0 ? filtered[0].i : 0;
- campuranList.push({ idx: defaultIdx, qty: 10 });
+ campuranList.push({ idx: 0, qty: 10 });
  renderCampuranRows();
 }
 
 function recalcGabungan() {
- const validItems = getValidMultiItems(true);
+ const validItems = getGabunganUniqueItems();
  let sum40 = 0, sum20 = 0, totalKg = 0;
  const activeItems = [];
  gabunganList.forEach(row => {
@@ -4470,7 +4530,7 @@ function getMixTargetSpec(contVal) {
 }
 
 function recalcCampuran() {
- const validItems = getValidMultiItems();
+ const { uniqueValidItems: validItems } = getCampuranUniqueFiltered();
  const cont = document.getElementById('mixContType').value;
  const targetSpec = getMixTargetSpec(cont);
  let ratio = 0, units = 0, kg = 0, missingTruckData = 0;
@@ -4538,12 +4598,12 @@ function recalcCampuran() {
 }
 
 function copyGabunganWA() {
- const validItems = getValidMultiItems(true);
+ const validItems = getGabunganUniqueItems();
  const itemLines = gabunganList
  .map(row => {
  const it = validItems[row.idx];
  if (!it || !row.qty) return null;
- return `• ${it.code} x ${row.qty} pcs`;
+ return `• ${formatItemCodeWithSize(it)} x ${row.qty} pcs`;
  })
  .filter(Boolean);
 
@@ -4553,7 +4613,7 @@ function copyGabunganWA() {
  const d20 = document.getElementById('gab20Detail').innerText.replace(/\n+/g, ' | ').trim();
 
  const lines = [
- `*Keperluan Kontena Gabungan (Logistics Toolbox V7.3)*`,
+ `*Keperluan Kontena Gabungan (Logistics Toolbox V7.11)*`,
  ...(itemLines.length ? itemLines : ['• Tiada item dipilih']),
  `40'HC: *${c40}* (${d40})`,
  `20' Std: *${c20}* (${d20})`
@@ -4562,7 +4622,7 @@ function copyGabunganWA() {
 }
 
 function copyCampuranWA() {
- const validItems = getValidMultiItems();
+ const { uniqueValidItems: validItems } = getCampuranUniqueFiltered();
  const contVal = document.getElementById('mixContType').value;
  const targetSpec = getMixTargetSpec(contVal);
  const status = document.getElementById('mixStatusBadge').textContent.trim();
@@ -4570,7 +4630,7 @@ function copyCampuranWA() {
  .map(row => {
  const it = validItems[row.idx];
  if (!it || !row.qty) return null;
- return `• ${it.code} x ${row.qty} pcs`;
+ return `• ${formatItemCodeWithSize(it)} x ${row.qty} pcs`;
  })
  .filter(Boolean);
 
@@ -5324,7 +5384,7 @@ function copyLoriItemWA(idx) {
  if (ec.c20) contParts.push(`Kontena - 20': ${ec.c20} unit`);
  if (ec.c40) contParts.push(`Kontena - 40'HC: ${ec.c40} unit`);
  const lines = [
- `*Rekod Lori & Kontena Article Out (Logistics Toolbox V7.3)*`,
+ `*Rekod Lori & Kontena Article Out (Logistics Toolbox V7.11)*`,
  `Article: *${r.article}* (${r.code})`,
  `Saiz: ${r.size || '-'}`,
  `Lori / Treler: ${usedTrucks.length ? usedTrucks.join(' | ') : 'Tiada rekod'}`
@@ -5540,7 +5600,7 @@ function closeBackupModal() {
 
 function buildBackupPayload() {
  return JSON.stringify({
- app: 'Logistics_Toolbox_V7_3',
+ app: 'Logistics_Toolbox_V7_11',
  exportedAt: new Date().toISOString(),
  customRecords: customRecords
  }, null, 2);
@@ -5809,6 +5869,8 @@ function getAppWideSnapshot() {
  snap.size = document.getElementById('loriSizeSelect') ? document.getElementById('loriSizeSelect').value : '';
  snap.qty = document.getElementById('loriQtyInput') ? document.getElementById('loriQtyInput').value : '';
  snap.rec = document.getElementById('loriRecMain') ? document.getElementById('loriRecMain').textContent.trim() : '';
+ snap.recSub = document.getElementById('loriRecSub') ? document.getElementById('loriRecSub').textContent.trim() : '';
+ snap.recPills = document.getElementById('loriRecPills') ? document.getElementById('loriRecPills').textContent.trim() : '';
  } else if (activeTabId === 'kombinasi') {
  snap.tabContext = 'Rujukan Log Kombinasi';
  snap.search = document.getElementById('kombSearch') ? document.getElementById('kombSearch').value : '';
@@ -5886,21 +5948,21 @@ function buildLocalAiReply(modeOrQuestion) {
  ];
  } else if (snap.activeTab === 'gabungan') {
  plainLines = [
- `*Keperluan Kontena Gabungan (Logistics Toolbox V7.3)*`,
+ `*Keperluan Kontena Gabungan (Logistics Toolbox V7.11)*`,
  `Keperluan 40'HC: ${snap.c40}`,
  `Keperluan 20' Std: ${snap.c20}`,
  `Nota Tambahan: ${snap.detail}`
  ];
  } else if (snap.activeTab === 'campuran') {
  plainLines = [
- `*Simulasi Muatan Campuran (Logistics Toolbox V7.3)*`,
+ `*Simulasi Muatan Campuran (Logistics Toolbox V7.11)*`,
  `Ruang Terpakai: ${snap.pct}`,
  `Jumlah Unit: ${snap.units}`,
  `Berat: ${snap.weight}`
  ];
  } else if (snap.activeTab === 'lori') {
  plainLines = [
- `*Cadangan Lori (Logistics Toolbox V7.3)*`,
+ `*Cadangan Lori (Logistics Toolbox V7.11)*`,
  `Article: ${snap.art || '-'}`,
  `Saiz: ${snap.size || '-'}`,
  `Kuantiti: ${snap.qty || '-'} unit`,
@@ -5909,7 +5971,7 @@ function buildLocalAiReply(modeOrQuestion) {
  } else if (snap.activeTab === 'kombinasi') {
  const actuals = logKombinasiRecords.filter(r => !r.isMasterRule).slice(0, 5);
  plainLines = [
- `*Rujukan Log Kombinasi (Logistics Toolbox V7.3)*`,
+ `*Rujukan Log Kombinasi (Logistics Toolbox V7.11)*`,
  ...actuals.map(r => `• ${r.kod} (${r.saiz} | ${r.kenderaan}): ${r.kombinasi}${r.jumlahRoll ? ' [' + r.jumlahRoll + ' roll]' : ''}`)
  ];
  } else {
@@ -5935,8 +5997,21 @@ function buildLocalAiReply(modeOrQuestion) {
  } else if (snap.activeTab === 'lori') {
  return `<strong>Maklumat Lori:</strong> Cadangan lori berdasarkan sheet Article Out untuk ${snap.art || 'item ini'} ialah ${snap.rec || 'tidak dinyatakan'}. Semak semula panjang lori berbanding barang.`;
  } else {
- return `<strong>Gudang Pintar V7.3:</strong> Anda boleh tanya tentang rekod dalam <em>Log Kombinasi</em> (cth: PET10050M, PET60050, TS20), kiraan pallet PVD (22 roll/pallet, tinggi 2.2m, max 20 pallet di Lori 40'), atau saiz asas roll (KE 4m, ENM 4.5m, PET 5m).`;
+ return `<strong>Gudang Pintar V7.11:</strong> Anda boleh tanya tentang rekod dalam <em>Log Kombinasi</em> (cth: PET10050M, PET60050, TS20), kiraan pallet PVD (22 roll/pallet, tinggi 2.2m, max 20 pallet di Lori 40'), atau saiz asas roll (KE 4m, ENM 4.5m, PET 5m).`;
  }
+}
+
+function formatAiMarkdownToHtml(rawText) {
+ const lines = String(rawText || '').split(/\r?\n/);
+ return lines.map(line => {
+ let trimmed = line.trim();
+ if (!trimmed) return '<div style="height:6px;"></div>';
+ trimmed = trimmed.replace(/^(\*|-|•|&bull;)\s+/, '• ');
+ let safe = esc(trimmed);
+ safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+ safe = safe.replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, '<em>$1</em>');
+ return `<div>${safe}</div>`;
+ }).join('');
 }
 
 async function callGeminiQuickAsk(promptText) {
@@ -5947,23 +6022,49 @@ async function callGeminiQuickAsk(promptText) {
  if (snap.activeTab === 'anggaran') ctxData = `Dimensi ${snap.L}x${snap.W}x${snap.H}m, GW/unit ${snap.gwUnit}kg, Kontena ${snap.contLabel}, 40'HC=${snap.pcs40}, 20'=${snap.pcs20}, Baki L=${snap.remL}, W=${snap.remW}, H=${snap.remH}`;
  else if (snap.activeTab === 'gabungan') ctxData = `Tab Gabungan: Keperluan 40HC=${snap.c40}, 20=${snap.c20}, Detil=${snap.detail}`;
  else if (snap.activeTab === 'campuran') ctxData = `Tab Campuran: Ruang terpakai=${snap.pct}, Total unit=${snap.units}, Berat=${snap.weight}`;
- else if (snap.activeTab === 'lori') ctxData = `Tab Lori: Produk=${snap.art}, Qty=${snap.qty}, Cadangan lori=${snap.rec}`;
+ else if (snap.activeTab === 'lori') ctxData = `Tab Carian Lori aktif: Article=${snap.art || 'Semua'}, Saiz=${snap.size || 'Semua'}, Qty=${snap.qty || '-'}, Cadangan UI=${snap.rec || '-'}, Butiran=${snap.recSub || '-'}, Pil Kapasiti UI=${snap.recPills || '-'}`;
  else if (snap.activeTab === 'kombinasi') ctxData = `Tab Rujukan Log Kombinasi sedang aktif (carian: ${snap.search || 'semua'}).`;
  else ctxData = `Katalog sedang aktif.`;
 
- // Sistem Automatik RAG - Carian Latar Belakang Gudang Pintar + Log Kombinasi (V7.0)
  const qLower = promptText.toLowerCase();
- const tokens = qLower.split(/\s+/).filter(t => t.length > 2 && t !== 'guna' && t !== 'lori' && t !== 'apa' && t !== 'nak' && t !== 'untuk' && t !== 'roll' && t !== 'pcs' && !t.includes('kontena'));
+ const isPvdQuery = /\bpvd\b|\bpallet\b/.test(qLower);
+ const stopWords = new Set(['guna', 'lori', 'apa', 'nak', 'untuk', 'roll', 'pcs', 'kontena', 'berapa', 'boleh', 'muat', 'tan', 'treler', 'dan', 'atau', 'yang', 'di', 'ke', 'dari']);
+ const rawTokens = qLower.match(/[a-z0-9]+(?:\/[a-z0-9]+)?/g) || [];
+ const tokens = [...new Set(rawTokens.flatMap(t => {
+ const parts = [t, ...t.split('/')];
+ const compact = t.replace(/[^a-z0-9]/g, '');
+ if (compact) parts.push(compact);
+ const alphaNumSplit = compact.match(/^([a-z]+)(\d+)$/);
+ if (alphaNumSplit) {
+ parts.push(alphaNumSplit[1]);
+ if (alphaNumSplit[2].length >= 4) {
+ parts.push(alphaNumSplit[1] + alphaNumSplit[2].slice(0, 3));
+ }
+ }
+ return parts;
+ }).filter(t => t.length >= 2 && !stopWords.has(t)))];
+ const normTokens = tokens.map(t => normMatchToken(t)).filter(t => t.length >= 2);
+
+ const matchesRecordTokens = (hayRaw) => {
+ const hayLower = String(hayRaw || '').toLowerCase();
+ const hayCompact = normMatchToken(hayLower);
+ return tokens.some(t => hayLower.includes(t)) || normTokens.some(nt => nt.length >= 3 && hayCompact.includes(nt));
+ };
+
  let matchedData = "\n\n--- PIAWAIAN ASAS GUDANG SOLMAX SENAWANG ---\n";
  matchedData += "Lebar Asas Roll: KE = 4m, ENM = 4.5m, PET = 5m.\n";
- matchedData += "Pallet Plastik: tapak 1.1m x 1.1m. Produk PVD = 22 roll/pallet, tinggi 2.2m, had maksimum Lori 40' = 20 pallet (440 roll). Produk FAB = tapak 1.1m x 1.1m tetapi ketinggian dan kuantiti per pallet berbeza-beza walaupun item yang sama.\n";
+ if (isPvdQuery) {
+ matchedData += "Pallet Plastik PVD: 1 pallet = 22 roll, tinggi 2.2m, had maksimum Lori 40' = 20 pallet (440 roll). Pallet Plastik FAB: tapak 1.1m x 1.1m, ketinggian & kuantiti berbeza mengikut pesanan.\n";
+ } else {
+ matchedData += "(Nota: Peraturan 22 roll/pallet / 440 roll hanya untuk pallet plastik PVD—JANGAN campur adu ke atas roll PET/KE/ENM kecuali ditanya tentang PVD).\n";
+ }
 
  if (Array.isArray(logKombinasiRecords) && logKombinasiRecords.length > 0) {
  const matchedLogs = tokens.length > 0
- ? logKombinasiRecords.filter(lk => tokens.some(t => `${lk.kod} ${lk.saiz} ${lk.kenderaan} ${lk.kombinasi} ${lk.catatan}`.toLowerCase().includes(t))).slice(0, 8)
- : logKombinasiRecords.slice(0, 8);
- const logsToSend = matchedLogs.length > 0 ? matchedLogs : logKombinasiRecords.slice(0, 8);
- matchedData += "Rekod Tab 'Log Kombinasi': " + JSON.stringify(logsToSend.map(lk => ({
+ ? logKombinasiRecords.filter(lk => matchesRecordTokens(`${lk.kod} ${lk.saiz} ${lk.kenderaan} ${lk.kombinasi} ${lk.catatan}`)).slice(0, 6)
+ : logKombinasiRecords.slice(0, 6);
+ if (matchedLogs.length > 0) {
+ matchedData += "Rekod Tab 'Log Kombinasi': " + JSON.stringify(matchedLogs.map(lk => ({
  tarikh: lk.tarikh,
  kod: lk.kod,
  saiz: lk.saiz,
@@ -5973,17 +6074,41 @@ async function callGeminiQuickAsk(promptText) {
  catatan: lk.catatan
  }))) + "\n";
  }
-
- if (tokens.length > 0 && typeof articleOutRecords !== 'undefined' && typeof getAllCatalogRecords === 'function') {
- const catDb = getAllCatalogRecords();
- const matchAo = articleOutRecords.filter(r => tokens.some(t => String(r.code).toLowerCase().includes(t) || String(r.article).toLowerCase().includes(t))).slice(0, 4);
- const matchCat = catDb.filter(r => tokens.some(t => String(r.code).toLowerCase().includes(t) || String(r.article).toLowerCase().includes(t))).slice(0, 4);
- if (matchAo.length) matchedData += "Kapasiti Lori & Kontena (Dari Article Out): " + JSON.stringify(matchAo.map(r => { const ec = getEffectiveContainerCap(r); return {produk: r.code, saiz: r.size, berat_seunit_kg: r.gw, max_lori_unit: r.trucks, kontena_20ft: ec.c20, kontena_40hc: ec.c40}; })) + "\n";
- if (matchCat.length) matchedData += "Kapasiti Kontena (Dari Katalog): " + JSON.stringify(matchCat.map(r => ({produk: r.code, saiz: r.size, berat_seunit_kg: r.gw, max_20ft: r.c20, max_40hc: r.c40, susunan40: r.susunan40}))) + "\n";
  }
- matchedData += "Had Berat Selamat: Kontena (20'/40'HC) = 25,000kg. Lori: t1=1000kg, t3=3000kg, t5=5000kg, t10=10000kg, tr20(Lori 30')=15000kg, tr40(Treler 40')=24000kg.";
 
- const systemPrompt = `Anda pembantu logistik pakar gudang Solmax Senawang. Jawab dalam Bahasa Melayu secara ringkas, tepat dan profesional. Konteks UI semasa (jika relevan): ${ctxData}.${matchedData}\n\nArahan PENTING: Rujuk PIAWAIAN ASAS GUDANG dan Rekod Tab 'Log Kombinasi' apabila pengguna bertanya tentang sejarah kombinasi muatan (contohnya Lori 5 Tan atau gabungan Lori 40'), lebar asas roll (KE 4m, ENM 4.5m, PET 5m), atau kiraan pallet plastik (PVD 22 roll/pallet tinggi 2.2m max 20 pallet/440 roll di Lori 40', atau variasi FAB). Jika data lori/kontena disertakan, semak had berat selamat sebelum memberi cadangan.`;
+ if (typeof articleOutRecords !== 'undefined' && typeof getAllCatalogRecords === 'function') {
+ const catDb = getAllCatalogRecords();
+ let matchAo = tokens.length > 0
+ ? articleOutRecords.filter(r => matchesRecordTokens(`${r.article} ${r.code} ${r.size} ${r.note || ''}`))
+ : [];
+ if (snap.activeTab === 'lori' && Array.isArray(renderedLoriSlice) && renderedLoriSlice.length > 0) {
+ const seenAo = new Set(matchAo);
+ renderedLoriSlice.slice(0, 6).forEach(r => {
+ if (!seenAo.has(r)) {
+ seenAo.add(r);
+ matchAo.push(r);
+ }
+ });
+ }
+ matchAo = matchAo.slice(0, 8);
+
+ const matchCat = tokens.length > 0
+ ? catDb.filter(r => matchesRecordTokens(`${r.article} ${r.code} ${r.size} ${r.sheet || ''}`)).slice(0, 6)
+ : [];
+
+ if (matchAo.length) matchedData += "Data Kapasiti Sebenar Lori & Kontena (Article Out): " + JSON.stringify(matchAo.map(r => {
+ const ec = getEffectiveContainerCap(r);
+ const actualTrucks = getActualTruckBadgesForRecord(r);
+ return { tarikh_loading: r.loadingTime || '-', artikel: r.article, kod: r.code, saiz: r.size, gw_kg: r.gw, nota: r.note || '-', kapasiti_lori_sebenar: actualTrucks.length ? actualTrucks : 'Tiada rekod kuantiti lori', kontena_20: ec.c20, kontena_40hc: ec.c40 };
+ })) + "\n";
+ if (matchCat.length) matchedData += "Data Kapasiti Sebenar (Katalog): " + JSON.stringify(matchCat.map(r => {
+ const actualTrucks = getActualTruckBadgesForRecord(r);
+ return { tarikh: r.update || '-', sheet: r.sheet, artikel: r.article, kod: r.code, saiz: r.size, gw_kg: r.gw, kapasiti_lori_sebenar: actualTrucks.length ? actualTrucks : 'Tiada rekod kuantiti lori', kontena_20: r.c20, kontena_40hc: r.c40, susunan40: r.susunan40 };
+ })) + "\n";
+ }
+ matchedData += "Had Berat Selamat (Fallback jika tiada rekod kuantiti lori): Kontena (20'/40'HC) = 25,000kg. Lori: t1=1,000kg, t3=3,000kg, t5=5,000kg, t10=10,000kg, tr20(Lori 30')=15,000kg, tr40(Treler 40')=24,000kg.";
+
+ const systemPrompt = `Anda pembantu logistik pakar gudang Solmax Senawang. Jawab dalam Bahasa Melayu yang ringkas, tepat, teratur, dan mudah dibaca pada skrin telefon. Konteks UI semasa: ${ctxData}.${matchedData}\n\nArahan PENTING (SUSUNAN KEUTAMAAN & FORMAT PAPARAN):\n1. UTAMAKAN DATA KAPASITI SEBENAR DAHULU: Semak rekod dalam 'Data Kapasiti Sebenar Lori & Kontena (Article Out)', 'Log Kombinasi', dan 'Data Kapasiti Sebenar (Katalog)' serta Pil Kapasiti UI (jika tab Carian Lori aktif). Jika terdapat beberapa rekod/tarikh untuk artikel yang sama, nyatakan nilai kapasiti lori sebenar yang direkodkan beserta tarikh loading/saiznya.\n2. JIKA TIADA REKOD KUANTITI LORI SEBENAR ('Tiada rekod kuantiti lori'): Nyatakan terus bahawa rekod kapasiti maksimum lori untuk item ini belum ada dalam data, dan JANGAN reka atau menganggar had maksimum roll tanpa data rekod.\n3. WAJIB PAPAR BERAT KESELURUHAN PADA BAHAGIAN 'Status Muatan': Apabila kuantiti dinyatakan dalam soalan dan rekod mempunyai 'gw_kg' (berat seunit), sentiasa kira dan paparkan baris **Berat Keseluruhan** (contoh: "Berat Keseluruhan: 10,416 kg (28 roll x 372 kg)") di dalam bahagian Status Muatan serta semak sama ada ia selamat berbanding had tan kenderaan/kontena.\n4. JANGAN gunakan peraturan PVD (22 roll/pallet atau 440 roll) untuk roll PET/KE/ENM/AD kecuali soalan menyebut PVD atau pallet.\n5. Susun jawapan dengan bahagian ringkas (Semakan Rekod Sebenar, Status Muatan termasuk Berat Keseluruhan, dan Cadangan Kenderaan).`;
 
  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
  const resp = await fetchWithTimeout(url, {
@@ -6010,7 +6135,7 @@ async function callGeminiQuickAsk(promptText) {
  ? data.candidates[0].content.parts[0].text
  : '';
  if (!reply) throw new Error('Tiada respons teks');
- return esc(reply).replace(/\n/g, '<br>');
+ return formatAiMarkdownToHtml(reply);
 }
 
 async function runAiQuickPreset(presetKey) {
@@ -6078,7 +6203,7 @@ window.addEventListener('DOMContentLoaded', () => {
     <div class="lt-modal-header">
       <div>
         <h2 id="tabGuideTitle" class="lt-modal-title">&#x1F4D8; Panduan Tab Santai</h2>
-        <p class="lt-modal-sub">Logistics Toolbox V7.3 &bull; Logistics Senawang</p>
+        <p class="lt-modal-sub">Logistics Toolbox V7.11 &bull; Logistics Senawang</p>
       </div>
       <button
         type="button"
