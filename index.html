@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Logistics Toolbox V7.15 — Logistics Senawang</title>
+<title>Logistics Toolbox V7.19 — Logistics Senawang</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 <style>
 :root {
@@ -1404,7 +1404,7 @@ body {
 
 <div class="top-header">
  <div class="header-row1" style="align-items:center;">
- <h1 class="brand-title">&#x1F4E6; Logistics Toolbox <span class="v-badge">V7.15</span></h1>
+ <h1 class="brand-title">&#x1F4E6; Logistics Toolbox <span class="v-badge">V7.19</span></h1>
  <span class="count-pill" id="headerCountPill">20 REKOD</span>
  </div>
  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px;">
@@ -1933,7 +1933,7 @@ body {
  <li>Tekan <strong>Deploy &rarr; Manage deployments &rarr; Edit &rarr; New version</strong> &rarr; <strong>Deploy</strong>.</li>
  <li>Salin <strong>Web app URL</strong> (<code>.../exec</code>) &amp; tampal dalam kotak di atas!</li>
  </ol>
- <button type="button" class="btn-sm-card" style="margin-bottom:6px;width:100%;" onclick="copyAppsScriptCode()">&#x1F4CB; Salin Kod Google Apps Script (Logistics Toolbox V7.15)</button>
+ <button type="button" class="btn-sm-card" style="margin-bottom:6px;width:100%;" onclick="copyAppsScriptCode()">&#x1F4CB; Salin Kod Google Apps Script (Logistics Toolbox V7.19)</button>
  <textarea id="appsScriptCodeArea" class="code-snippet-box" readonly onclick="this.select()">function doGet(e) {
  var ss = SpreadsheetApp.getActiveSpreadsheet();
  var out = {};
@@ -2163,7 +2163,7 @@ function doPost(e) {
  <div class="ai-drawer-sheet">
  <div class="ai-drawer-handle"></div>
  <div class="ai-drawer-head">
- <h3 class="ai-drawer-title" style="display:flex;align-items:center;gap:8px;">&#x2728; AI Quick Ask <span style="font-size:10px;background:#e0f2fe;color:#0284c7;padding:2px 6px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">Gudang Pintar V7.15 &#x2728;</span></h3>
+ <h3 class="ai-drawer-title" style="display:flex;align-items:center;gap:8px;">&#x2728; AI Quick Ask <span style="font-size:10px;background:#e0f2fe;color:#0284c7;padding:2px 6px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">Gudang Pintar V7.19 &#x2728;</span></h3>
  <button type="button" class="btn-del" onclick="closeAiQuickDrawer()">&times;</button>
  </div>
 
@@ -3886,8 +3886,13 @@ function renderKombinasiTab() {
  }
  if (vehFilter && r.kenderaan !== vehFilter) return false;
  if (tokens.length) {
- const hay = [r.tarikh, r.kod, r.saiz, r.kenderaan, r.kombinasi, r.jumlahRoll, r.catatan].filter(Boolean).join(' ').toLowerCase();
- for (const t of tokens) if (!hay.includes(t)) return false;
+ const mainHay = [r.kod, r.saiz, r.kenderaan, r.kombinasi, r.jumlahRoll].filter(Boolean).join(' ').toLowerCase();
+ const mainCompact = normMatchToken(mainHay);
+ for (const t of tokens) {
+ const tCompact = normMatchToken(t);
+ const matchedMain = mainHay.includes(t) || (tCompact.length >= 2 && mainCompact.includes(tCompact));
+ if (!matchedMain) return false;
+ }
  }
  return true;
  });
@@ -3935,7 +3940,7 @@ function copyKombinasiItemWA(idx) {
  const r = renderedKombinasiSlice[idx];
  if (!r) return;
  const lines = [
- `*Rujukan Log Kombinasi (Logistics Toolbox V7.15)*`,
+ `*Rujukan Log Kombinasi (Logistics Toolbox V7.19)*`,
  `Kod Produk: *${r.kod}*`,
  `Saiz Asas: ${r.saiz || '-'} | Kenderaan: *${r.kenderaan || '-'}*`,
  `Kombinasi: ${r.kombinasi || '-'}`
@@ -4183,7 +4188,7 @@ function copyAnggaranWA() {
  const p20 = document.getElementById('res20Pcs').textContent.trim();
  const w20 = document.getElementById('res20Weight').textContent.trim();
  const lines = [
- `*Anggaran Muatan Kontena (Logistics Toolbox V7.15)*`,
+ `*Anggaran Muatan Kontena (Logistics Toolbox V7.19)*`,
  `Dimensi: ${L}m (L) x ${W}m (W) x ${H}m (H)`,
  `Container 40'HC: *${p40}* (Julat: ${r40})${w40 !== '-' ? ' | Berat: ' + w40 : ''}`,
  `Container 20': *${p20}*${w20 !== '-' ? ' | Berat: ' + w20 : ''}`
@@ -4660,7 +4665,7 @@ function copyGabunganWA() {
  const d20 = document.getElementById('gab20Detail').innerText.replace(/\n+/g, ' | ').trim();
 
  const lines = [
- `*Keperluan Kontena (Logistics Toolbox V7.15)*`,
+ `*Keperluan Kontena (Logistics Toolbox V7.19)*`,
  ...(itemLines.length ? itemLines : ['• Tiada item dipilih']),
  `40'HC: *${c40}* (${d40})`,
  `20' Std: *${c20}* (${d20})`
@@ -5053,10 +5058,18 @@ function resetLoriFilters() {
  renderLoriSearch();
 }
 
+function isMuatanAsasRow(r) {
+ if (!r) return false;
+ const lt = normHeader(r.loadingTime);
+ const nt = normHeader(r.note);
+ return lt.includes('muatan asas') || nt.includes('muatan asas');
+}
+
 function getLatestDateFromRows(rows) {
  let bestScore = 0;
  let bestStr = '';
  rows.forEach(r => {
+ if (isMuatanAsasRow(r)) return;
  if (r.loadingTime && r.loadingTime !== '-') {
  const sc = parseRecordDateScore(r.loadingTime);
  if (sc >= bestScore) {
@@ -5072,6 +5085,23 @@ function evaluateTruckRecommendation(artName, rows, qty, selectedSize = '', truc
  const labelTitle = selectedSize ? `${artName} (${selectedSize})` : artName;
  const latestDate = getLatestDateFromRows(rows);
  const dateBadgeText = latestDate ? ` • Rekod terkini: <strong>${esc(latestDate)}</strong>` : '';
+
+ const muatanAsasRows = rows.filter(r => isMuatanAsasRow(r));
+ const muatanAsasStats = {};
+ TRUCK_META.forEach(tm => { muatanAsasStats[tm.key] = 0; });
+ muatanAsasRows.forEach(r => {
+ TRUCK_META.forEach(tm => {
+ const v = r.trucks ? (r.trucks[tm.key] || 0) : 0;
+ if (v > muatanAsasStats[tm.key]) muatanAsasStats[tm.key] = v;
+ });
+ });
+ const hasMuatanAsas = TRUCK_META.some(tm => muatanAsasStats[tm.key] > 0);
+ const muatanAsasSummaryList = TRUCK_META
+ .filter(tm => muatanAsasStats[tm.key] > 0)
+ .map(tm => `${tm.label} (<strong>${muatanAsasStats[tm.key]} unit</strong>)`);
+ const muatanAsasBadgeText = hasMuatanAsas
+ ? ` • <span style="color:#0369a1;font-weight:800;">Muatan Asas: ${muatanAsasSummaryList.join(', ')}</span>`
+ : '';
 
  const stats = {};
  TRUCK_META.forEach(tm => {
@@ -5126,6 +5156,43 @@ function evaluateTruckRecommendation(artName, rows, qty, selectedSize = '', truc
  ? { c20: maxCont20 || null, c40: maxCont40 || null, source: contSourceLabel }
  : null;
 
+ const buildMuatanAsasWarning = (targetTruckKey) => {
+ if (!qty || qty <= 0 || !hasMuatanAsas) return { html: '', wa: '' };
+ if (targetTruckKey && targetTruckKey !== 'ALL' && targetTruckKey !== 'c20' && targetTruckKey !== 'c40') {
+ const baseCap = muatanAsasStats[targetTruckKey] || 0;
+ const tMeta = TRUCK_META.find(t => t.key === targetTruckKey);
+ const tLabel = tMeta ? tMeta.label : targetTruckKey;
+ if (baseCap > 0 && qty > baseCap) {
+ const diff = qty - baseCap;
+ return {
+ html: `<div class="weight-guard-banner">&#x1F6A8; <strong style="color:#dc2626;">Melebihi Muatan Asas:</strong> Kuantiti <strong>${qty} unit</strong> melebihi had <em>Muatan Asas</em> bagi <strong>${esc(tLabel)}</strong> iaitu <strong>${baseCap} unit</strong> (lebihan <strong>+${diff} unit</strong>).</div>`,
+ wa: `NOTA AMARAN: Melebihi Muatan Asas (${tLabel} had asas ${baseCap} unit, lebih +${diff} unit)`
+ };
+ }
+ return { html: '', wa: '' };
+ }
+ // When no specific truck filter is locked, check if qty exceeds any Muatan Asas truck capacity that is still within actual historical maxCap
+ const exceededBaseTrucks = TRUCK_META.filter(tm => {
+ const baseCap = muatanAsasStats[tm.key] || 0;
+ const histMax = stats[tm.key] ? stats[tm.key].maxCap : 0;
+ return baseCap > 0 && qty > baseCap && qty <= histMax;
+ });
+ if (exceededBaseTrucks.length > 0) {
+ const descHtml = exceededBaseTrucks.map(tm => `<strong>${esc(tm.label)}</strong> (had asas ${muatanAsasStats[tm.key]} unit, lebih +${qty - muatanAsasStats[tm.key]} unit)`).join(', ');
+ const descWa = exceededBaseTrucks.map(tm => `${tm.label} (had asas ${muatanAsasStats[tm.key]} unit)`).join(', ');
+ return {
+ html: `<div class="weight-guard-banner">&#x1F6A8; <strong style="color:#dc2626;">Melebihi Muatan Asas:</strong> Kuantiti <strong>${qty} unit</strong> melebihi had <em>Muatan Asas</em> untuk ${descHtml}.</div>`,
+ wa: `NOTA AMARAN: Melebihi Muatan Asas bagi ${descWa}`
+ };
+ }
+ return { html: '', wa: '' };
+ };
+
+ const muatanAsasCheck = buildMuatanAsasWarning(truckFilter);
+ if (muatanAsasCheck.html) {
+ alertHtml += muatanAsasCheck.html;
+ }
+
  if (truckFilter !== 'ALL' && totalEstKg) {
  if (truckFilter === 'c20' || truckFilter === 'c40') {
  const cLabel = truckFilter === 'c20' ? "Kontena - 20'" : "Kontena - 40'HC";
@@ -5171,7 +5238,7 @@ function evaluateTruckRecommendation(artName, rows, qty, selectedSize = '', truc
  return {
  status: 'NO_QTY',
  headline: `Cadangan Standard: ${top.label} (hingga ${top.maxCap} unit)`,
- subline: `Masukkan <strong>Kuantiti</strong> di atas untuk padanan tepat. Rekod saiz ini: ${listSummary}.${dateBadgeText}${sizePromptNote}`,
+ subline: `Masukkan <strong>Kuantiti</strong> di atas untuk padanan tepat. Rekod saiz ini: ${listSummary}.${muatanAsasBadgeText}${dateBadgeText}${sizePromptNote}`,
  bestKey: top.key,
  available,
  contInfo,
@@ -5243,7 +5310,7 @@ function evaluateTruckRecommendation(artName, rows, qty, selectedSize = '', truc
  return {
  status: 'FIT',
  headline: `Guna ${best.label} (1 Trip)`,
- subline: `Kuantiti <strong>${qty} unit</strong>${selectedSize ? ` (${esc(selectedSize)})` : ''} muat dalam <strong>${best.label}</strong> (kapasiti data sehingga <strong>${best.maxCap} unit</strong> • ${utilPct}% ruang • had tan ${best.limitKg.toLocaleString()} kg)${weightNote}${dateBadgeText}.${sizePromptNote}${showAlt ? altHtmlNote : ''}`,
+ subline: `Kuantiti <strong>${qty} unit</strong>${selectedSize ? ` (${esc(selectedSize)})` : ''} muat dalam <strong>${best.label}</strong> (kapasiti data sehingga <strong>${best.maxCap} unit</strong> • ${utilPct}% ruang • had tan ${best.limitKg.toLocaleString()} kg)${weightNote}${muatanAsasBadgeText}${dateBadgeText}.${sizePromptNote}${showAlt ? altHtmlNote : ''}`,
  bestKey: best.key,
  available,
  contInfo,
@@ -5254,7 +5321,7 @@ function evaluateTruckRecommendation(artName, rows, qty, selectedSize = '', truc
  ...(selectedSize ? [`Saiz: *${selectedSize}*`] : []),
  `Kuantiti: *${qty} unit*`,
  `Jenis Lori Cadangan: *${best.label}* (1 Trip • maks ${best.maxCap} unit)`
- ].concat(showAlt && altWaLine ? [altWaLine] : []).concat(totalEstKg ? [`Anggaran Berat: ${totalEstKg.toLocaleString()} kg`] : []).concat(latestDate ? [`Rekod Terkini: ${latestDate}`] : []).join('\n')
+ ].concat(muatanAsasCheck.wa ? [muatanAsasCheck.wa] : []).concat(showAlt && altWaLine ? [altWaLine] : []).concat(totalEstKg ? [`Anggaran Berat: ${totalEstKg.toLocaleString()} kg`] : []).concat(latestDate ? [`Rekod Terkini: ${latestDate}`] : []).join('\n')
  };
  }
 
@@ -5275,7 +5342,7 @@ function evaluateTruckRecommendation(artName, rows, qty, selectedSize = '', truc
  return {
  status: 'MULTI_TRIP',
  headline: comboHeadline,
- subline: `Kuantiti <strong>${qty} unit</strong>${selectedSize ? ` (${esc(selectedSize)})` : ''} melebihi had 1 trip (${largest.maxCap} unit / had ${largest.limitKg.toLocaleString()} kg bagi ${largest.label}). Cadangan: <strong>${tripsNeeded} &times; ${largest.label}</strong>${weightNote}${dateBadgeText}.${sizePromptNote}${altHtmlNote}`,
+ subline: `Kuantiti <strong>${qty} unit</strong>${selectedSize ? ` (${esc(selectedSize)})` : ''} melebihi had 1 trip (${largest.maxCap} unit / had ${largest.limitKg.toLocaleString()} kg bagi ${largest.label}). Cadangan: <strong>${tripsNeeded} &times; ${largest.label}</strong>${weightNote}${muatanAsasBadgeText}${dateBadgeText}.${sizePromptNote}${altHtmlNote}`,
  bestKey: largest.key,
  available,
  contInfo,
@@ -5286,7 +5353,7 @@ function evaluateTruckRecommendation(artName, rows, qty, selectedSize = '', truc
  ...(selectedSize ? [`Saiz: *${selectedSize}*`] : []),
  `Kuantiti: *${qty} unit*`,
  `Jenis Lori Cadangan: *${tripsNeeded} x ${largest.label}* (maks ${largest.maxCap} unit/trip)`
- ].concat(altWaLine ? [altWaLine] : []).concat(totalEstKg ? [`Anggaran Berat: ${totalEstKg.toLocaleString()} kg`] : []).concat(latestDate ? [`Rekod Terkini: ${latestDate}`] : []).join('\n')
+ ].concat(muatanAsasCheck.wa ? [muatanAsasCheck.wa] : []).concat(altWaLine ? [altWaLine] : []).concat(totalEstKg ? [`Anggaran Berat: ${totalEstKg.toLocaleString()} kg`] : []).concat(latestDate ? [`Rekod Terkini: ${latestDate}`] : []).join('\n')
  };
 }
 
@@ -5408,13 +5475,58 @@ function renderLoriSearch() {
  return;
  }
 
+ const getBaselineForRecord = (rec) => {
+ if (!rec || isMuatanAsasRow(rec)) return null;
+ const artNorm = normMatchToken(rec.article);
+ const sizeNorm = normSizeKey(rec.size);
+ const exactMatches = articleOutRecords.filter(x =>
+ isMuatanAsasRow(x) &&
+ normMatchToken(x.article) === artNorm &&
+ (!sizeNorm || !normSizeKey(x.size) || normSizeKey(x.size) === sizeNorm)
+ );
+ const pool = exactMatches.length > 0
+ ? exactMatches
+ : articleOutRecords.filter(x => isMuatanAsasRow(x) && normMatchToken(x.article) === artNorm);
+ if (!pool.length) return null;
+ const caps = {};
+ TRUCK_META.forEach(tm => { caps[tm.key] = 0; });
+ pool.forEach(b => {
+ TRUCK_META.forEach(tm => {
+ const v = b.trucks ? (b.trucks[tm.key] || 0) : 0;
+ if (v > caps[tm.key]) caps[tm.key] = v;
+ });
+ });
+ return caps;
+ };
+
  renderedLoriSlice = list.slice(0, 150);
  container.innerHTML = renderedLoriSlice.map((r, idx) => {
  const usedTrucks = TRUCK_META.filter(tm => r.trucks && r.trucks[tm.key] > 0);
  const ec = getEffectiveContainerCap(r);
  const isKe2300 = `${str(r.article)} ${str(r.code)}`.toUpperCase().includes('KE2300');
+ const isBaseline = isMuatanAsasRow(r);
+ const baselineCaps = getBaselineForRecord(r);
+ const exceededList = (!isBaseline && baselineCaps)
+ ? usedTrucks
+ .filter(tm => baselineCaps[tm.key] > 0 && r.trucks[tm.key] > baselineCaps[tm.key])
+ .map(tm => ({
+ key: tm.key,
+ label: tm.label,
+ actual: r.trucks[tm.key],
+ base: baselineCaps[tm.key],
+ diff: r.trucks[tm.key] - baselineCaps[tm.key]
+ }))
+ : [];
+ const isOverCap = exceededList.length > 0;
+
  const truckPillsHtml = usedTrucks.length > 0
- ? usedTrucks.map(tm => `<span class="lorry-badge">&#x1F69B; ${esc(tm.label)}: <strong>${r.trucks[tm.key]}</strong></span>`).join('')
+ ? usedTrucks.map(tm => {
+ const overItem = exceededList.find(e => e.key === tm.key);
+ if (overItem) {
+ return `<span class="lorry-badge" style="background:#fef2f2;border:1.5px solid #ef4444;color:#b91c1c;">&#x1F69B; ${esc(tm.label)}: <strong style="color:#991b1b;">${r.trucks[tm.key]}</strong> <span style="font-size:10px;font-weight:800;">(Asas: ${overItem.base})</span></span>`;
+ }
+ return `<span class="lorry-badge">&#x1F69B; ${esc(tm.label)}: <strong>${r.trucks[tm.key]}</strong></span>`;
+ }).join('')
  : `<span class="lorry-badge empty-lorry">Tiada data kapasiti lori</span>`;
  const srcNote = ec.source && ec.source !== 'Article Out' ? ` <span style="font-weight:600;opacity:0.85;">(${esc(ec.source)})</span>` : '';
  const contPills = [];
@@ -5424,11 +5536,20 @@ function renderLoriSearch() {
  ? `<div class="lorry-pill-grid" style="margin-top:6px;padding-top:6px;border-top:1px dashed #e2e8f0;">${contPills.join('')}</div>`
  : '';
 
+ const topTagHtml = isBaseline
+ ? `<span class="irc-tag est">&#x1F4CC; MUATAN ASAS</span>`
+ : (isOverCap
+ ? `<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+ <span class="irc-tag" style="background:#fee2e2;color:#dc2626;border:1.5px solid #f87171;">&#x26A0; MELEBIHI KAPASITI</span>
+ <span class="irc-tag">${esc(r.note || 'Article Out')}</span>
+ </div>`
+ : `<span class="irc-tag">${esc(r.note || 'Article Out')}</span>`);
+
  return `
- <div class="item-result-card">
+ <div class="item-result-card" style="${isOverCap ? 'border-left:4px solid #dc2626;border-color:#fca5a5;' : ''}">
  <div class="irc-top">
  <div class="irc-code">${esc(r.article)} &bull; <span style="font-weight:700;font-size:13px;color:#334155;">${esc(r.code)}</span></div>
- <span class="irc-tag">${esc(r.note || 'Article Out')}</span>
+ ${topTagHtml}
  </div>
  <div class="irc-sub">
  ${r.size ? `Saiz: <strong>${esc(r.size)}</strong>` : ''}
@@ -5484,7 +5605,7 @@ function copyLoriItemWA(idx) {
  if (ec.c20) contParts.push(`Kontena - 20': ${ec.c20} unit`);
  if (ec.c40) contParts.push(`Kontena - 40'HC: ${ec.c40} unit`);
  const lines = [
- `*Rekod Lori & Kontena Article Out (Logistics Toolbox V7.15)*`,
+ `*Rekod Lori & Kontena Article Out (Logistics Toolbox V7.19)*`,
  `Article: *${r.article}* (${r.code})`,
  `Saiz: ${r.size || '-'}`,
  `Lori / Treler: ${usedTrucks.length ? usedTrucks.join(' | ') : 'Tiada rekod'}`
@@ -5492,6 +5613,23 @@ function copyLoriItemWA(idx) {
  if (contParts.length) lines.push(`Kapasiti Kontena: ${contParts.join(' | ')}`);
  if (r.gw) lines.push(`Berat GW/Unit: ${r.gw} kg`);
  if (r.totalWeight) lines.push(`Total Weight: ${r.totalWeight.toLocaleString()} kg`);
+ if (!isMuatanAsasRow(r)) {
+ const artNorm = normMatchToken(r.article);
+ const sizeNorm = normSizeKey(r.size);
+ const exactBases = articleOutRecords.filter(x => isMuatanAsasRow(x) && normMatchToken(x.article) === artNorm && (!sizeNorm || !normSizeKey(x.size) || normSizeKey(x.size) === sizeNorm));
+ const pool = exactBases.length ? exactBases : articleOutRecords.filter(x => isMuatanAsasRow(x) && normMatchToken(x.article) === artNorm);
+ if (pool.length) {
+ const overParts = [];
+ TRUCK_META.forEach(tm => {
+ const actualVal = r.trucks ? (r.trucks[tm.key] || 0) : 0;
+ const baseVal = Math.max(0, ...pool.map(b => (b.trucks && b.trucks[tm.key]) ? b.trucks[tm.key] : 0));
+ if (actualVal > 0 && baseVal > 0 && actualVal > baseVal) {
+ overParts.push(`${tm.label}: ${actualVal} unit vs Muatan Asas ${baseVal} unit`);
+ }
+ });
+ if (overParts.length) lines.push(`Note: MELEBIHI KAPASITI (${overParts.join(' | ')})`);
+ }
+ }
  if (r.note) lines.push(`Note: ${r.note}`);
  if (r.loadingTime) lines.push(`Loading: ${r.loadingTime}`);
  copyText(lines.join('\n'));
@@ -5700,7 +5838,7 @@ function closeBackupModal() {
 
 function buildBackupPayload() {
  return JSON.stringify({
- app: 'Logistics_Toolbox_V7_15',
+ app: 'Logistics_Toolbox_V7_19',
  exportedAt: new Date().toISOString(),
  customRecords: customRecords
  }, null, 2);
@@ -6048,21 +6186,21 @@ function buildLocalAiReply(modeOrQuestion) {
  ];
  } else if (snap.activeTab === 'gabungan') {
  plainLines = [
- `*Keperluan Kontena (Logistics Toolbox V7.15)*`,
+ `*Keperluan Kontena (Logistics Toolbox V7.19)*`,
  `Keperluan 40'HC: ${snap.c40}`,
  `Keperluan 20' Std: ${snap.c20}`,
  `Nota Tambahan: ${snap.detail}`
  ];
  } else if (snap.activeTab === 'campuran') {
  plainLines = [
- `*Simulasi Muatan Campuran (Logistics Toolbox V7.15)*`,
+ `*Simulasi Muatan Campuran (Logistics Toolbox V7.19)*`,
  `Ruang Terpakai: ${snap.pct}`,
  `Jumlah Unit: ${snap.units}`,
  `Berat: ${snap.weight}`
  ];
  } else if (snap.activeTab === 'lori') {
  plainLines = [
- `*Cadangan Lori (Logistics Toolbox V7.15)*`,
+ `*Cadangan Lori (Logistics Toolbox V7.19)*`,
  `Article: ${snap.art || '-'}`,
  `Saiz: ${snap.size || '-'}`,
  `Kuantiti: ${snap.qty || '-'} unit`,
@@ -6071,7 +6209,7 @@ function buildLocalAiReply(modeOrQuestion) {
  } else if (snap.activeTab === 'kombinasi') {
  const actuals = logKombinasiRecords.filter(r => !r.isMasterRule).slice(0, 5);
  plainLines = [
- `*Rujukan Log Kombinasi (Logistics Toolbox V7.15)*`,
+ `*Rujukan Log Kombinasi (Logistics Toolbox V7.19)*`,
  ...actuals.map(r => `• ${r.kod} (${r.saiz} | ${r.kenderaan}): ${r.kombinasi}${r.jumlahRoll ? ' [' + r.jumlahRoll + ' roll]' : ''}`)
  ];
  } else {
@@ -6097,7 +6235,7 @@ function buildLocalAiReply(modeOrQuestion) {
  } else if (snap.activeTab === 'lori') {
  return `<strong>Maklumat Lori:</strong> Cadangan lori berdasarkan sheet Article Out untuk ${snap.art || 'item ini'} ialah ${snap.rec || 'tidak dinyatakan'}. Semak semula panjang lori berbanding barang.`;
  } else {
- return `<strong>Gudang Pintar V7.15:</strong> Anda boleh tanya tentang rekod dalam <em>Log Kombinasi</em> (cth: PET10050M, PET60050, TS20), kiraan pallet PVD (22 roll/pallet, tinggi 2.2m, max 20 pallet di Lori 40'), atau saiz asas roll (KE 4m, ENM 4.5m, PET 5m).`;
+ return `<strong>Gudang Pintar V7.19:</strong> Anda boleh tanya tentang rekod dalam <em>Log Kombinasi</em> (cth: PET10050M, PET60050, TS20), kiraan pallet PVD (22 roll/pallet, tinggi 2.2m, max 20 pallet di Lori 40'), atau saiz asas roll (KE 4m, ENM 4.5m, PET 5m).`;
  }
 }
 
@@ -6308,7 +6446,7 @@ window.addEventListener('DOMContentLoaded', () => {
     <div class="lt-modal-header">
       <div>
         <h2 id="tabGuideTitle" class="lt-modal-title">&#x1F4D8; Panduan Tab Santai</h2>
-        <p class="lt-modal-sub">Logistics Toolbox V7.15 &bull; Logistics Senawang</p>
+        <p class="lt-modal-sub">Logistics Toolbox V7.19 &bull; Logistics Senawang</p>
       </div>
       <button
         type="button"
