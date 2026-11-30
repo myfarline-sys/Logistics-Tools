@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Logistics Toolbox V7.19 — Logistics Senawang</title>
+<title>Logistics Toolbox V7.20 — Logistics Senawang</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 <style>
 :root {
@@ -1404,7 +1404,7 @@ body {
 
 <div class="top-header">
  <div class="header-row1" style="align-items:center;">
- <h1 class="brand-title">&#x1F4E6; Logistics Toolbox <span class="v-badge">V7.19</span></h1>
+ <h1 class="brand-title">&#x1F4E6; Logistics Toolbox <span class="v-badge">V7.20</span></h1>
  <span class="count-pill" id="headerCountPill">20 REKOD</span>
  </div>
  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px;">
@@ -1933,7 +1933,7 @@ body {
  <li>Tekan <strong>Deploy &rarr; Manage deployments &rarr; Edit &rarr; New version</strong> &rarr; <strong>Deploy</strong>.</li>
  <li>Salin <strong>Web app URL</strong> (<code>.../exec</code>) &amp; tampal dalam kotak di atas!</li>
  </ol>
- <button type="button" class="btn-sm-card" style="margin-bottom:6px;width:100%;" onclick="copyAppsScriptCode()">&#x1F4CB; Salin Kod Google Apps Script (Logistics Toolbox V7.19)</button>
+ <button type="button" class="btn-sm-card" style="margin-bottom:6px;width:100%;" onclick="copyAppsScriptCode()">&#x1F4CB; Salin Kod Google Apps Script (Logistics Toolbox V7.20)</button>
  <textarea id="appsScriptCodeArea" class="code-snippet-box" readonly onclick="this.select()">function doGet(e) {
  var ss = SpreadsheetApp.getActiveSpreadsheet();
  var out = {};
@@ -2163,7 +2163,7 @@ function doPost(e) {
  <div class="ai-drawer-sheet">
  <div class="ai-drawer-handle"></div>
  <div class="ai-drawer-head">
- <h3 class="ai-drawer-title" style="display:flex;align-items:center;gap:8px;">&#x2728; AI Quick Ask <span style="font-size:10px;background:#e0f2fe;color:#0284c7;padding:2px 6px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">Gudang Pintar V7.19 &#x2728;</span></h3>
+ <h3 class="ai-drawer-title" style="display:flex;align-items:center;gap:8px;">&#x2728; AI Quick Ask <span style="font-size:10px;background:#e0f2fe;color:#0284c7;padding:2px 6px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">Gudang Pintar V7.20 &#x2728;</span></h3>
  <button type="button" class="btn-del" onclick="closeAiQuickDrawer()">&times;</button>
  </div>
 
@@ -3940,7 +3940,7 @@ function copyKombinasiItemWA(idx) {
  const r = renderedKombinasiSlice[idx];
  if (!r) return;
  const lines = [
- `*Rujukan Log Kombinasi (Logistics Toolbox V7.19)*`,
+ `*Rujukan Log Kombinasi (Logistics Toolbox V7.20)*`,
  `Kod Produk: *${r.kod}*`,
  `Saiz Asas: ${r.saiz || '-'} | Kenderaan: *${r.kenderaan || '-'}*`,
  `Kombinasi: ${r.kombinasi || '-'}`
@@ -4188,7 +4188,7 @@ function copyAnggaranWA() {
  const p20 = document.getElementById('res20Pcs').textContent.trim();
  const w20 = document.getElementById('res20Weight').textContent.trim();
  const lines = [
- `*Anggaran Muatan Kontena (Logistics Toolbox V7.19)*`,
+ `*Anggaran Muatan Kontena (Logistics Toolbox V7.20)*`,
  `Dimensi: ${L}m (L) x ${W}m (W) x ${H}m (H)`,
  `Container 40'HC: *${p40}* (Julat: ${r40})${w40 !== '-' ? ' | Berat: ' + w40 : ''}`,
  `Container 20': *${p20}*${w20 !== '-' ? ' | Berat: ' + w20 : ''}`
@@ -4665,7 +4665,7 @@ function copyGabunganWA() {
  const d20 = document.getElementById('gab20Detail').innerText.replace(/\n+/g, ' | ').trim();
 
  const lines = [
- `*Keperluan Kontena (Logistics Toolbox V7.19)*`,
+ `*Keperluan Kontena (Logistics Toolbox V7.20)*`,
  ...(itemLines.length ? itemLines : ['• Tiada item dipilih']),
  `40'HC: *${c40}* (${d40})`,
  `20' Std: *${c20}* (${d20})`
@@ -5605,7 +5605,7 @@ function copyLoriItemWA(idx) {
  if (ec.c20) contParts.push(`Kontena - 20': ${ec.c20} unit`);
  if (ec.c40) contParts.push(`Kontena - 40'HC: ${ec.c40} unit`);
  const lines = [
- `*Rekod Lori & Kontena Article Out (Logistics Toolbox V7.19)*`,
+ `*Rekod Lori & Kontena Article Out (Logistics Toolbox V7.20)*`,
  `Article: *${r.article}* (${r.code})`,
  `Saiz: ${r.size || '-'}`,
  `Lori / Treler: ${usedTrucks.length ? usedTrucks.join(' | ') : 'Tiada rekod'}`
@@ -5838,7 +5838,7 @@ function closeBackupModal() {
 
 function buildBackupPayload() {
  return JSON.stringify({
- app: 'Logistics_Toolbox_V7_19',
+ app: 'Logistics_Toolbox_V7_20',
  exportedAt: new Date().toISOString(),
  customRecords: customRecords
  }, null, 2);
@@ -6186,21 +6186,21 @@ function buildLocalAiReply(modeOrQuestion) {
  ];
  } else if (snap.activeTab === 'gabungan') {
  plainLines = [
- `*Keperluan Kontena (Logistics Toolbox V7.19)*`,
+ `*Keperluan Kontena (Logistics Toolbox V7.20)*`,
  `Keperluan 40'HC: ${snap.c40}`,
  `Keperluan 20' Std: ${snap.c20}`,
  `Nota Tambahan: ${snap.detail}`
  ];
  } else if (snap.activeTab === 'campuran') {
  plainLines = [
- `*Simulasi Muatan Campuran (Logistics Toolbox V7.19)*`,
+ `*Simulasi Muatan Campuran (Logistics Toolbox V7.20)*`,
  `Ruang Terpakai: ${snap.pct}`,
  `Jumlah Unit: ${snap.units}`,
  `Berat: ${snap.weight}`
  ];
  } else if (snap.activeTab === 'lori') {
  plainLines = [
- `*Cadangan Lori (Logistics Toolbox V7.19)*`,
+ `*Cadangan Lori (Logistics Toolbox V7.20)*`,
  `Article: ${snap.art || '-'}`,
  `Saiz: ${snap.size || '-'}`,
  `Kuantiti: ${snap.qty || '-'} unit`,
@@ -6209,7 +6209,7 @@ function buildLocalAiReply(modeOrQuestion) {
  } else if (snap.activeTab === 'kombinasi') {
  const actuals = logKombinasiRecords.filter(r => !r.isMasterRule).slice(0, 5);
  plainLines = [
- `*Rujukan Log Kombinasi (Logistics Toolbox V7.19)*`,
+ `*Rujukan Log Kombinasi (Logistics Toolbox V7.20)*`,
  ...actuals.map(r => `• ${r.kod} (${r.saiz} | ${r.kenderaan}): ${r.kombinasi}${r.jumlahRoll ? ' [' + r.jumlahRoll + ' roll]' : ''}`)
  ];
  } else {
@@ -6235,7 +6235,7 @@ function buildLocalAiReply(modeOrQuestion) {
  } else if (snap.activeTab === 'lori') {
  return `<strong>Maklumat Lori:</strong> Cadangan lori berdasarkan sheet Article Out untuk ${snap.art || 'item ini'} ialah ${snap.rec || 'tidak dinyatakan'}. Semak semula panjang lori berbanding barang.`;
  } else {
- return `<strong>Gudang Pintar V7.19:</strong> Anda boleh tanya tentang rekod dalam <em>Log Kombinasi</em> (cth: PET10050M, PET60050, TS20), kiraan pallet PVD (22 roll/pallet, tinggi 2.2m, max 20 pallet di Lori 40'), atau saiz asas roll (KE 4m, ENM 4.5m, PET 5m).`;
+ return `<strong>Gudang Pintar V7.20:</strong> Anda boleh tanya tentang rekod dalam <em>Log Kombinasi</em> (cth: PET10050M, PET60050, TS20), kiraan pallet PVD (22 roll/pallet, tinggi 2.2m, max 20 pallet di Lori 40'), atau saiz asas roll (KE 4m, ENM 4.5m, PET 5m).`;
  }
 }
 
@@ -6266,27 +6266,88 @@ async function callGeminiQuickAsk(promptText) {
 
  const qLower = promptText.toLowerCase();
  const isPvdQuery = /\bpvd\b|\bpallet\b/.test(qLower);
- const stopWords = new Set(['guna', 'lori', 'apa', 'nak', 'untuk', 'roll', 'pcs', 'kontena', 'berapa', 'boleh', 'muat', 'tan', 'treler', 'dan', 'atau', 'yang', 'di', 'ke', 'dari']);
- const rawTokens = qLower.match(/[a-z0-9]+(?:\/[a-z0-9]+)?/g) || [];
- const tokens = [...new Set(rawTokens.flatMap(t => {
+ const stopWords = new Set(['guna', 'lori', 'apa', 'nak', 'untuk', 'roll', 'rolls', 'pcs', 'kontena', 'berapa', 'boleh', 'muat', 'tan', 'treler', 'dan', 'atau', 'yang', 'di', 'ke', 'dari', 'saiz', 'panjang', 'lebar', 'unit']);
+
+ // Extract dimension tokens (e.g., "5.0m x 100m", "5m x 100m", "100m", "140m") separately from product code tokens
+ const dimPairMatches = [...qLower.matchAll(/(\d+(?:\.\d+)?)\s*m?\s*[x×]\s*(\d+(?:\.\d+)?)\s*m?/g)];
+ const lengthOnlyMatches = [...qLower.matchAll(/\b(\d{2,3})\s*m\b/g)].map(m => m[1] + 'm');
+ const requestedSizeKeys = [...new Set([
+ ...dimPairMatches.map(m => `${parseFloat(m[1])}mx${parseFloat(m[2])}m`),
+ ...lengthOnlyMatches
+ ])];
+
+ // Remove pure quantity numbers before "roll/pcs/unit" and dimension suffixes so product code matching is sharp
+ const qCleanedForCode = qLower
+ .replace(/\b\d+\s*(?:roll|rolls|pcs|unit|pallet)\b/g, ' ')
+ .replace(/(\d+(?:\.\d+)?)\s*m?\s*[x×]\s*(\d+(?:\.\d+)?)\s*m?/g, ' ')
+ .replace(/\b\d{2,3}\s*m\b/g, ' ');
+
+ const rawTokens = qCleanedForCode.match(/[a-z0-9]+(?:\/[a-z0-9]+)?/g) || [];
+ const codeTokens = [...new Set(rawTokens.flatMap(t => {
  const parts = [t, ...t.split('/')];
  const compact = t.replace(/[^a-z0-9]/g, '');
  if (compact) parts.push(compact);
+ // Handle PET20050 <-> PET200/50 <-> SPET20050
  const alphaNumSplit = compact.match(/^([a-z]+)(\d+)$/);
  if (alphaNumSplit) {
- parts.push(alphaNumSplit[1]);
- if (alphaNumSplit[2].length >= 4) {
- parts.push(alphaNumSplit[1] + alphaNumSplit[2].slice(0, 3));
+ const prefix = alphaNumSplit[1];
+ const digits = alphaNumSplit[2];
+ if (prefix.length >= 2) parts.push(prefix);
+ if (digits.length >= 5) {
+ parts.push(prefix + digits.slice(0, 3));
+ parts.push(prefix + digits.slice(0, 3) + '/' + digits.slice(3));
+ } else if (digits.length >= 3) {
+ parts.push(prefix + digits.slice(0, 3));
  }
  }
  return parts;
- }).filter(t => t.length >= 2 && !stopWords.has(t)))];
- const normTokens = tokens.map(t => normMatchToken(t)).filter(t => t.length >= 2);
+ }).filter(t => t.length >= 2 && !stopWords.has(t) && !/^\d+$/.test(t)))];
 
- const matchesRecordTokens = (hayRaw) => {
- const hayLower = String(hayRaw || '').toLowerCase();
+ const normCodeTokens = [...new Set(codeTokens.map(t => normMatchToken(t)).filter(t => t.length >= 3))];
+
+ const normalizeSizeForMatch = (sizeStr) => {
+ const s = String(sizeStr || '').toLowerCase().replace(/\s+/g, '');
+ const pair = s.match(/(\d+(?:\.\d+)?)m?[x×](\d+(?:\.\d+)?)m?/);
+ if (pair) {
+ return {
+ full: `${parseFloat(pair[1])}mx${parseFloat(pair[2])}m`,
+ len: `${parseFloat(pair[2])}m`,
+ wid: `${parseFloat(pair[1])}m`
+ };
+ }
+ return { full: s, len: s, wid: '' };
+ };
+
+ const scoreRecordRelevance = (recFields, recSizeRaw) => {
+ const hayLower = String(recFields || '').toLowerCase();
  const hayCompact = normMatchToken(hayLower);
- return tokens.some(t => hayLower.includes(t)) || normTokens.some(nt => nt.length >= 3 && hayCompact.includes(nt));
+ let codeScore = 0;
+ normCodeTokens.forEach(nt => {
+ if (hayCompact === nt) codeScore += 12;
+ else if (hayCompact.includes(nt)) codeScore += nt.length >= 6 ? 10 : 5;
+ else if (nt.length >= 6 && hayCompact.includes(nt.slice(0, 6))) codeScore += 4;
+ });
+ if (codeScore === 0) {
+ codeTokens.forEach(ct => {
+ if (ct.length >= 3 && hayLower.includes(ct)) codeScore += 4;
+ });
+ }
+ if (codeScore === 0 && normCodeTokens.length > 0) return 0;
+
+ let sizeScore = 0;
+ if (requestedSizeKeys.length > 0 && recSizeRaw) {
+ const szObj = normalizeSizeForMatch(recSizeRaw);
+ requestedSizeKeys.forEach(rk => {
+ if (rk.includes('x')) {
+ if (szObj.full === rk) sizeScore += 8;
+ else if (szObj.full) sizeScore -= 3;
+ } else {
+ if (szObj.len === rk || szObj.full.endsWith('x' + rk)) sizeScore += 6;
+ else if (szObj.len && szObj.len !== rk) sizeScore -= 2;
+ }
+ });
+ }
+ return codeScore + sizeScore;
  };
 
  let matchedData = "\n\n--- PIAWAIAN ASAS GUDANG SOLMAX SENAWANG ---\n";
@@ -6298,11 +6359,16 @@ async function callGeminiQuickAsk(promptText) {
  }
 
  if (Array.isArray(logKombinasiRecords) && logKombinasiRecords.length > 0) {
- const matchedLogs = tokens.length > 0
- ? logKombinasiRecords.filter(lk => matchesRecordTokens(`${lk.kod} ${lk.saiz} ${lk.kenderaan} ${lk.kombinasi} ${lk.catatan}`)).slice(0, 6)
+ const scoredLogs = normCodeTokens.length > 0
+ ? logKombinasiRecords
+ .map(lk => ({ lk, sc: scoreRecordRelevance(`${lk.kod} ${lk.kenderaan} ${lk.kombinasi}`, lk.saiz) }))
+ .filter(x => x.sc > 0)
+ .sort((a, b) => b.sc - a.sc)
+ .slice(0, 6)
+ .map(x => x.lk)
  : logKombinasiRecords.slice(0, 6);
- if (matchedLogs.length > 0) {
- matchedData += "Rekod Tab 'Log Kombinasi': " + JSON.stringify(matchedLogs.map(lk => ({
+ if (scoredLogs.length > 0) {
+ matchedData += "Rekod Tab 'Log Kombinasi': " + JSON.stringify(scoredLogs.map(lk => ({
  tarikh: lk.tarikh,
  kod: lk.kod,
  saiz: lk.saiz,
@@ -6316,8 +6382,12 @@ async function callGeminiQuickAsk(promptText) {
 
  if (typeof articleOutRecords !== 'undefined' && typeof getAllCatalogRecords === 'function') {
  const catDb = getAllCatalogRecords();
- let matchAo = tokens.length > 0
- ? articleOutRecords.filter(r => matchesRecordTokens(`${r.article} ${r.code} ${r.size} ${r.note || ''}`))
+ let matchAo = normCodeTokens.length > 0
+ ? articleOutRecords
+ .map(r => ({ r, sc: scoreRecordRelevance(`${r.article} ${r.code}`, r.size) }))
+ .filter(x => x.sc > 0)
+ .sort((a, b) => b.sc - a.sc)
+ .map(x => x.r)
  : [];
  if (snap.activeTab === 'lori' && Array.isArray(renderedLoriSlice) && renderedLoriSlice.length > 0) {
  const seenAo = new Set(matchAo);
@@ -6328,16 +6398,34 @@ async function callGeminiQuickAsk(promptText) {
  }
  });
  }
- matchAo = matchAo.slice(0, 8);
+ matchAo = matchAo.slice(0, 10);
 
- const matchCat = tokens.length > 0
- ? catDb.filter(r => matchesRecordTokens(`${r.article} ${r.code} ${r.size} ${r.sheet || ''}`)).slice(0, 6)
+ const matchCat = normCodeTokens.length > 0
+ ? catDb
+ .filter(r => r.sheet !== 'Article Out')
+ .map(r => ({ r, sc: scoreRecordRelevance(`${r.article} ${r.code}`, r.size) }))
+ .filter(x => x.sc > 0)
+ .sort((a, b) => b.sc - a.sc)
+ .slice(0, 8)
+ .map(x => x.r)
  : [];
 
  if (matchAo.length) matchedData += "Data Kapasiti Sebenar Lori & Kontena (Article Out): " + JSON.stringify(matchAo.map(r => {
  const ec = getEffectiveContainerCap(r);
  const actualTrucks = getActualTruckBadgesForRecord(r);
- return { tarikh_loading: r.loadingTime || '-', artikel: r.article, kod: r.code, saiz: r.size, gw_kg: r.gw, nota: r.note || '-', kapasiti_lori_sebenar: actualTrucks.length ? actualTrucks : 'Tiada rekod kuantiti lori', kontena_20: ec.c20, kontena_40hc: ec.c40 };
+ const effGw = (r.gw && r.gw > 0) ? r.gw : (ec.gw || null);
+ return {
+ jenis_rekod: isMuatanAsasRow(r) ? 'MUATAN ASAS (Rujukan Baseline)' : 'Rekod Pengeluaran',
+ tarikh_loading: r.loadingTime || '-',
+ artikel: r.article,
+ kod: r.code,
+ saiz: r.size,
+ gw_kg: effGw,
+ nota: r.note || '-',
+ kapasiti_lori_sebenar: actualTrucks.length ? actualTrucks : 'Tiada rekod kuantiti lori',
+ kontena_20: ec.c20,
+ kontena_40hc: ec.c40
+ };
  })) + "\n";
  if (matchCat.length) matchedData += "Data Kapasiti Sebenar (Katalog): " + JSON.stringify(matchCat.map(r => {
  const actualTrucks = getActualTruckBadgesForRecord(r);
@@ -6446,7 +6534,7 @@ window.addEventListener('DOMContentLoaded', () => {
     <div class="lt-modal-header">
       <div>
         <h2 id="tabGuideTitle" class="lt-modal-title">&#x1F4D8; Panduan Tab Santai</h2>
-        <p class="lt-modal-sub">Logistics Toolbox V7.19 &bull; Logistics Senawang</p>
+        <p class="lt-modal-sub">Logistics Toolbox V7.20 &bull; Logistics Senawang</p>
       </div>
       <button
         type="button"
