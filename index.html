@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Logistics Toolbox V7.20 — Logistics Senawang</title>
+<title>Logistics Toolbox V7.21 — Logistics Senawang</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 <style>
 :root {
@@ -1404,7 +1404,7 @@ body {
 
 <div class="top-header">
  <div class="header-row1" style="align-items:center;">
- <h1 class="brand-title">&#x1F4E6; Logistics Toolbox <span class="v-badge">V7.20</span></h1>
+ <h1 class="brand-title">&#x1F4E6; Logistics Toolbox <span class="v-badge">V7.21</span></h1>
  <span class="count-pill" id="headerCountPill">20 REKOD</span>
  </div>
  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px;">
@@ -1933,7 +1933,7 @@ body {
  <li>Tekan <strong>Deploy &rarr; Manage deployments &rarr; Edit &rarr; New version</strong> &rarr; <strong>Deploy</strong>.</li>
  <li>Salin <strong>Web app URL</strong> (<code>.../exec</code>) &amp; tampal dalam kotak di atas!</li>
  </ol>
- <button type="button" class="btn-sm-card" style="margin-bottom:6px;width:100%;" onclick="copyAppsScriptCode()">&#x1F4CB; Salin Kod Google Apps Script (Logistics Toolbox V7.20)</button>
+ <button type="button" class="btn-sm-card" style="margin-bottom:6px;width:100%;" onclick="copyAppsScriptCode()">&#x1F4CB; Salin Kod Google Apps Script (Logistics Toolbox V7.21)</button>
  <textarea id="appsScriptCodeArea" class="code-snippet-box" readonly onclick="this.select()">function doGet(e) {
  var ss = SpreadsheetApp.getActiveSpreadsheet();
  var out = {};
@@ -2163,7 +2163,7 @@ function doPost(e) {
  <div class="ai-drawer-sheet">
  <div class="ai-drawer-handle"></div>
  <div class="ai-drawer-head">
- <h3 class="ai-drawer-title" style="display:flex;align-items:center;gap:8px;">&#x2728; AI Quick Ask <span style="font-size:10px;background:#e0f2fe;color:#0284c7;padding:2px 6px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">Gudang Pintar V7.20 &#x2728;</span></h3>
+ <h3 class="ai-drawer-title" style="display:flex;align-items:center;gap:8px;">&#x2728; AI Quick Ask <span style="font-size:10px;background:#e0f2fe;color:#0284c7;padding:2px 6px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">Gudang Pintar V7.21 &#x2728;</span></h3>
  <button type="button" class="btn-del" onclick="closeAiQuickDrawer()">&times;</button>
  </div>
 
@@ -3940,7 +3940,7 @@ function copyKombinasiItemWA(idx) {
  const r = renderedKombinasiSlice[idx];
  if (!r) return;
  const lines = [
- `*Rujukan Log Kombinasi (Logistics Toolbox V7.20)*`,
+ `*Rujukan Log Kombinasi (Logistics Toolbox V7.21)*`,
  `Kod Produk: *${r.kod}*`,
  `Saiz Asas: ${r.saiz || '-'} | Kenderaan: *${r.kenderaan || '-'}*`,
  `Kombinasi: ${r.kombinasi || '-'}`
@@ -4188,7 +4188,7 @@ function copyAnggaranWA() {
  const p20 = document.getElementById('res20Pcs').textContent.trim();
  const w20 = document.getElementById('res20Weight').textContent.trim();
  const lines = [
- `*Anggaran Muatan Kontena (Logistics Toolbox V7.20)*`,
+ `*Anggaran Muatan Kontena (Logistics Toolbox V7.21)*`,
  `Dimensi: ${L}m (L) x ${W}m (W) x ${H}m (H)`,
  `Container 40'HC: *${p40}* (Julat: ${r40})${w40 !== '-' ? ' | Berat: ' + w40 : ''}`,
  `Container 20': *${p20}*${w20 !== '-' ? ' | Berat: ' + w20 : ''}`
@@ -4665,7 +4665,7 @@ function copyGabunganWA() {
  const d20 = document.getElementById('gab20Detail').innerText.replace(/\n+/g, ' | ').trim();
 
  const lines = [
- `*Keperluan Kontena (Logistics Toolbox V7.20)*`,
+ `*Keperluan Kontena (Logistics Toolbox V7.21)*`,
  ...(itemLines.length ? itemLines : ['• Tiada item dipilih']),
  `40'HC: *${c40}* (${d40})`,
  `20' Std: *${c20}* (${d20})`
@@ -5605,7 +5605,7 @@ function copyLoriItemWA(idx) {
  if (ec.c20) contParts.push(`Kontena - 20': ${ec.c20} unit`);
  if (ec.c40) contParts.push(`Kontena - 40'HC: ${ec.c40} unit`);
  const lines = [
- `*Rekod Lori & Kontena Article Out (Logistics Toolbox V7.20)*`,
+ `*Rekod Lori & Kontena Article Out (Logistics Toolbox V7.21)*`,
  `Article: *${r.article}* (${r.code})`,
  `Saiz: ${r.size || '-'}`,
  `Lori / Treler: ${usedTrucks.length ? usedTrucks.join(' | ') : 'Tiada rekod'}`
@@ -5838,7 +5838,7 @@ function closeBackupModal() {
 
 function buildBackupPayload() {
  return JSON.stringify({
- app: 'Logistics_Toolbox_V7_20',
+ app: 'Logistics_Toolbox_V7_21',
  exportedAt: new Date().toISOString(),
  customRecords: customRecords
  }, null, 2);
@@ -6130,6 +6130,29 @@ function closeAiQuickDrawer() {
  document.getElementById('aiQuickDrawer').classList.remove('open');
 }
 
+let aiReplyTextsStore = [];
+
+function copyAiReplyByIndex(idx) {
+ const txt = aiReplyTextsStore[idx];
+ if (!txt) { showToast('Tiada teks untuk disalin.'); return; }
+ copyText(txt);
+}
+
+function attachAiReplyShareBar(bubbleEl) {
+ if (!bubbleEl) return;
+ const rawTxt = (bubbleEl.innerText || bubbleEl.textContent || '').trim();
+ if (!rawTxt) return;
+ const idx = aiReplyTextsStore.length;
+ aiReplyTextsStore.push(rawTxt);
+ const waHref = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(rawTxt);
+ const bar = document.createElement('div');
+ bar.style.cssText = 'display:flex;gap:6px;margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1;flex-wrap:wrap;';
+ bar.innerHTML = `<button type="button" class="btn-sm-card blue-tint" onclick="copyAiReplyByIndex(${idx})">&#x1F4CB; Salin Jawapan</button><a href="${waHref}" target="_blank" rel="noopener" class="btn-sm-card green-tint" style="text-decoration:none;display:inline-flex;align-items:center;">&#x1F4AC; Hantar WA</a>`;
+ bubbleEl.appendChild(bar);
+ const log = document.getElementById('aiQuickChatLog');
+ if (log) log.scrollTop = log.scrollHeight;
+}
+
 function appendAiChatBubble(sender, textHtml) {
  const log = document.getElementById('aiQuickChatLog');
  if (!log) return null;
@@ -6177,47 +6200,87 @@ function buildLocalAiReply(modeOrQuestion) {
  if (q === 'wa' || q.includes('whatsapp') || q.includes('draf')) {
  let plainLines = [];
  if (snap.activeTab === 'anggaran') {
+ const w40 = document.getElementById('res40Weight') ? document.getElementById('res40Weight').textContent.trim() : '-';
+ const w20 = document.getElementById('res20Weight') ? document.getElementById('res20Weight').textContent.trim() : '-';
  plainLines = [
- `*Semakan Muatan (${snap.contLabel} - V7.0)*`,
- `Saiz: ${snap.L}m x ${snap.W}m x ${snap.H}m`,
- `Kapasiti: 40'HC (${snap.pcs40}) | 20' (${snap.pcs20})`,
- `Baki Ruang (${snap.contLabel}): L ${snap.remL} | W ${snap.remW} | H ${snap.remH}`,
- ...(snap.estTotalKg ? [`Anggaran Berat: ${snap.estTotalKg.toLocaleString()} kg`] : [])
+ `*Anggaran Muatan Kontena (Logistics Toolbox V7.21)*`,
+ `Dimensi: ${snap.L}m (L) x ${snap.W}m (W) x ${snap.H}m (H)`,
+ `Container 40'HC: *${snap.pcs40}*${w40 !== '-' ? ' | Berat: ' + w40 : ''}`,
+ `Container 20': *${snap.pcs20}*${w20 !== '-' ? ' | Berat: ' + w20 : ''}`
  ];
  } else if (snap.activeTab === 'gabungan') {
+ const masterItems = getGabunganUniqueItems();
+ const itemLines = gabunganList
+ .map(row => {
+ const it = resolveRowItem(row, masterItems, 'CONT');
+ if (!it || !row.qty) return null;
+ return `• ${formatItemCodeWithSize(it)} x ${row.qty} pcs`;
+ })
+ .filter(Boolean);
+ const d40 = document.getElementById('gab40Detail') ? document.getElementById('gab40Detail').innerText.replace(/\n+/g, ' | ').trim() : snap.detail;
+ const d20 = document.getElementById('gab20Detail') ? document.getElementById('gab20Detail').innerText.replace(/\n+/g, ' | ').trim() : '';
  plainLines = [
- `*Keperluan Kontena (Logistics Toolbox V7.20)*`,
- `Keperluan 40'HC: ${snap.c40}`,
- `Keperluan 20' Std: ${snap.c20}`,
- `Nota Tambahan: ${snap.detail}`
+ `*Keperluan Kontena (Logistics Toolbox V7.21)*`,
+ ...(itemLines.length ? itemLines : ['• Tiada item dipilih']),
+ `40'HC: *${snap.c40}* (${d40})`,
+ `20' Std: *${snap.c20}*${d20 ? ' (' + d20 + ')' : ''}`
  ];
  } else if (snap.activeTab === 'campuran') {
+ const { masterItems, targetMode } = getCampuranUniqueFiltered();
+ const contVal = document.getElementById('mixContType') ? document.getElementById('mixContType').value : '40';
+ const targetSpec = getMixTargetSpec(contVal);
+ const status = document.getElementById('mixStatusBadge') ? document.getElementById('mixStatusBadge').textContent.trim() : '';
+ const baki = document.getElementById('mixBaki') ? document.getElementById('mixBaki').textContent.trim() : '';
+ const itemLines = campuranList
+ .map(row => {
+ const it = resolveRowItem(row, masterItems, targetMode);
+ if (!it || !row.qty) return null;
+ return `• ${formatItemCodeWithSize(it)} x ${row.qty} pcs`;
+ })
+ .filter(Boolean);
  plainLines = [
- `*Simulasi Muatan Campuran (Logistics Toolbox V7.20)*`,
- `Ruang Terpakai: ${snap.pct}`,
- `Jumlah Unit: ${snap.units}`,
- `Berat: ${snap.weight}`
+ `*Simulasi Muatan Campuran (${targetSpec.label}${status ? ' - ' + status : ''})*`,
+ ...(itemLines.length ? itemLines : ['• Tiada item dipilih']),
+ `Ruang Terpakai: *${snap.pct}*${baki ? ' (' + baki + ')' : ''}`,
+ `Jumlah Muatan: *${snap.units}* (${snap.weight})`
  ];
  } else if (snap.activeTab === 'lori') {
+ if (lastLoriRecText) {
+ plainLines = lastLoriRecText.split('\n');
+ } else {
  plainLines = [
- `*Cadangan Lori (Logistics Toolbox V7.20)*`,
- `Article: ${snap.art || '-'}`,
- `Saiz: ${snap.size || '-'}`,
- `Kuantiti: ${snap.qty || '-'} unit`,
- `Cadangan: ${snap.rec || '-'}`
+ `*Cadangan Lori (Logistics Toolbox V7.21)*`,
+ `Article: ${snap.art || 'Semua Article'}`,
+ ...(snap.size ? [`Saiz: ${snap.size}`] : []),
+ ...(snap.qty ? [`Kuantiti: ${snap.qty} unit`] : []),
+ `Cadangan: ${snap.rec || 'Sila pilih Article & Saiz pada tab Carian Lori'}`
  ];
+ }
  } else if (snap.activeTab === 'kombinasi') {
- const actuals = logKombinasiRecords.filter(r => !r.isMasterRule).slice(0, 5);
+ const listToUse = (Array.isArray(renderedKombinasiSlice) && renderedKombinasiSlice.length > 0)
+ ? renderedKombinasiSlice.slice(0, 5)
+ : logKombinasiRecords.filter(r => !r.isMasterRule).slice(0, 5);
  plainLines = [
- `*Rujukan Log Kombinasi (Logistics Toolbox V7.20)*`,
- ...actuals.map(r => `• ${r.kod} (${r.saiz} | ${r.kenderaan}): ${r.kombinasi}${r.jumlahRoll ? ' [' + r.jumlahRoll + ' roll]' : ''}`)
+ `*Rujukan Log Kombinasi (Logistics Toolbox V7.21)*`,
+ ...(listToUse.length
+ ? listToUse.map(r => `• ${r.kod} (${r.saiz || '-'} | ${r.kenderaan || '-'}): ${r.kombinasi}${r.jumlahRoll ? ' [' + r.jumlahRoll + ' roll]' : ''}`)
+ : ['• Tiada rekod kombinasi ditemui'])
  ];
  } else {
- plainLines = [`*Maklumat Katalog V7.0*`, `Sila salin maklumat terus dari jadual katalog.`];
+ const catList = (Array.isArray(renderedCatalogSlice) && renderedCatalogSlice.length > 0)
+ ? renderedCatalogSlice.slice(0, 5)
+ : [];
+ plainLines = [
+ `*Rujukan Katalog (Logistics Toolbox V7.21)*`,
+ ...(catList.length
+ ? catList.map(r => `• ${r.code || r.article} (${r.size || '-'}): 20'=${r.c20 ?? '-'} | 40'HC=${r.c40 ?? '-'}`)
+ : ['• Sila cari item pada tab Katalog untuk menjana ringkasan.'])
+ ];
  }
  lastAiDraftWaText = plainLines.join('\n');
  const draftHtml = plainLines.map(l => esc(l)).join('<br>');
- return `<strong>Draf Ringkas WhatsApp:</strong><br><div style="margin-top:4px;padding:7px;background:#f1f5f9;border-radius:7px;font-family:monospace;font-size:11px;">${draftHtml}</div><button type="button" class="btn-sm-card blue-tint" style="margin-top:6px;" onclick="copyLastAiDraftWa()">&#x1F4CB; Salin Draf Ini</button>`;
+ const waHref = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(lastAiDraftWaText);
+ return `<strong>Draf Ringkas WhatsApp (Skrin Aktif):</strong><br><div style="margin-top:4px;padding:7px;background:#f1f5f9;border-radius:7px;font-family:monospace;font-size:11px;">${draftHtml}</div><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;"><button type="button" class="btn-sm-card blue-tint" onclick="copyLastAiDraftWa()">&#x1F4CB; Salin Draf Ini</button><a href="${waHref}" target="_blank" rel="noopener" class="btn-sm-card green-tint" style="text-decoration:none;display:inline-flex;align-items:center;">&#x1F4AC; Terus ke WA</a></div>`;
  }
 
  if (snap.activeTab === 'anggaran') {
@@ -6235,7 +6298,7 @@ function buildLocalAiReply(modeOrQuestion) {
  } else if (snap.activeTab === 'lori') {
  return `<strong>Maklumat Lori:</strong> Cadangan lori berdasarkan sheet Article Out untuk ${snap.art || 'item ini'} ialah ${snap.rec || 'tidak dinyatakan'}. Semak semula panjang lori berbanding barang.`;
  } else {
- return `<strong>Gudang Pintar V7.20:</strong> Anda boleh tanya tentang rekod dalam <em>Log Kombinasi</em> (cth: PET10050M, PET60050, TS20), kiraan pallet PVD (22 roll/pallet, tinggi 2.2m, max 20 pallet di Lori 40'), atau saiz asas roll (KE 4m, ENM 4.5m, PET 5m).`;
+ return `<strong>Gudang Pintar V7.21:</strong> Anda boleh tanya tentang rekod dalam <em>Log Kombinasi</em> (cth: PET10050M, PET60050, TS20), kiraan pallet PVD (22 roll/pallet, tinggi 2.2m, max 20 pallet di Lori 40'), atau saiz asas roll (KE 4m, ENM 4.5m, PET 5m).`;
  }
 }
 
@@ -6477,11 +6540,18 @@ async function runAiQuickPreset(presetKey) {
  wa: 'Draf Ringkas WA'
  };
  appendAiChatBubble('user', labels[presetKey] || presetKey);
+ if (presetKey === 'wa') {
+ appendAiChatBubble('bot', buildLocalAiReply('wa'));
+ return;
+ }
  if (getSavedGeminiApiKey()) {
  const loadingBubble = appendAiChatBubble('bot', '&#x23F3; <em>Menjana semakan Gemini AI...</em>');
  try {
  const gemHtml = await callGeminiQuickAsk(labels[presetKey] || presetKey);
- if (loadingBubble) loadingBubble.innerHTML = gemHtml;
+ if (loadingBubble) {
+ loadingBubble.innerHTML = gemHtml;
+ attachAiReplyShareBar(loadingBubble);
+ }
  return;
  } catch (e) {
  if (loadingBubble) {
@@ -6503,7 +6573,10 @@ async function submitAiQuickQuestion() {
  const loadingBubble = appendAiChatBubble('bot', '&#x23F3; <em>Menjana jawapan Gemini AI...</em>');
  try {
  const gemHtml = await callGeminiQuickAsk(q);
- if (loadingBubble) loadingBubble.innerHTML = gemHtml;
+ if (loadingBubble) {
+ loadingBubble.innerHTML = gemHtml;
+ attachAiReplyShareBar(loadingBubble);
+ }
  return;
  } catch (e) {
  if (loadingBubble) {
@@ -6534,7 +6607,7 @@ window.addEventListener('DOMContentLoaded', () => {
     <div class="lt-modal-header">
       <div>
         <h2 id="tabGuideTitle" class="lt-modal-title">&#x1F4D8; Panduan Tab Santai</h2>
-        <p class="lt-modal-sub">Logistics Toolbox V7.20 &bull; Logistics Senawang</p>
+        <p class="lt-modal-sub">Logistics Toolbox V7.21 &bull; Logistics Senawang</p>
       </div>
       <button
         type="button"
