@@ -5938,8 +5938,14 @@ function importJsonFromFile(ev) {
 }
 
 function esc(s) {
- if (s === null || s === undefined) return '';
- return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
 }
 
 function legacyCopyExec(txt) {
@@ -6596,7 +6602,38 @@ async function submitAiQuickQuestion() {
  }
  appendAiChatBubble('bot', buildLocalAiReply(q));
 }
+function registerPwaWorker() {
+  if (!('serviceWorker' in navigator)) return;
 
+  let hadController = Boolean(navigator.serviceWorker.controller);
+  let isRefreshing = false;
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) {
+      hadController = true;
+      return;
+    }
+    if (isRefreshing) return;
+    isRefreshing = true;
+    showToast('Versi baharu dikesan — memuat semula aplikasi...');
+    setTimeout(() => window.location.reload(), 600);
+  });
+
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js', {
+        updateViaCache: 'none'
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          reg.update().catch(() => {});
+        }
+      });
+    } catch (e) {}
+  });
+}
+
+registerPwaWorker();
 window.addEventListener('DOMContentLoaded', () => {
  loadInitialData();
  syncGoogleSheets(false);
