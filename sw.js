@@ -1,4 +1,4 @@
-const CACHE_NAME = 'logtool-mobile-v7-21';
+const CACHE_NAME = 'logtool-mobile-v7-22';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -26,12 +26,18 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
 
-  // Jangan cache panggilan API Google Apps Script / Gemini
-  if (url.hostname.includes('script.google.com') || url.hostname.includes('googleapis.com')) {
+  // Jangan cache panggilan API Google Apps Script, Gemini atau Google Sheets dinamik
+  if (
+    url.hostname.includes('script.google.com') ||
+    url.hostname.includes('googleapis.com') ||
+    url.hostname.includes('docs.google.com') ||
+    url.hostname.includes('corsproxy.io') ||
+    url.hostname.includes('allorigins.win')
+  ) {
     return;
   }
 
-  // Strategi Network-First (sentiasa ambil versi terkini jika ada internet, fallback ke cache jika offline)
+  // Strategi Network-First + fallback navigasi offline ke index.html
   e.respondWith(
     fetch(e.request)
       .then((res) => {
@@ -41,6 +47,13 @@ self.addEventListener('fetch', (e) => {
         }
         return res;
       })
-      .catch(() => caches.match(e.request))
+      .catch(async () => {
+        const cached = await caches.match(e.request);
+        if (cached) return cached;
+        if (e.request.mode === 'navigate') {
+          return (await caches.match('./index.html')) || (await caches.match('./'));
+        }
+        return Response.error();
+      })
   );
 });

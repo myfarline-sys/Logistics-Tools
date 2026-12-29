@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Logistics Toolbox V7.21 — Logistics Senawang</title>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<title>Logistics Toolbox V7.22 — Logistics Senawang</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
 <style>
 :root {
  --navy-dark: #0a2540;
@@ -1268,143 +1268,143 @@ body {
 
 /* V7.1 Tab Guide Pop-up Modal (Blue & Green Theme) */
 .lt-info-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(52, 211, 153, 0.55);
-  background: rgba(16, 185, 129, 0.24);
-  color: #a7f3d0;
-  font-size: 10px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform 0.15s ease, background 0.15s ease;
+ display: inline-flex;
+ align-items: center;
+ gap: 4px;
+ padding: 2px 8px;
+ border-radius: 999px;
+ border: 1px solid rgba(52, 211, 153, 0.55);
+ background: rgba(16, 185, 129, 0.24);
+ color: #a7f3d0;
+ font-size: 10px;
+ font-weight: 800;
+ cursor: pointer;
+ transition: transform 0.15s ease, background 0.15s ease;
 }
 .lt-info-btn:active {
-  background: rgba(16, 185, 129, 0.42);
-  transform: scale(0.96);
+ background: rgba(16, 185, 129, 0.42);
+ transform: scale(0.96);
 }
 .lt-modal-backdrop[hidden] {
-  display: none !important;
+ display: none !important;
 }
 .lt-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(8, 25, 38, 0.72);
-  backdrop-filter: blur(4px);
+ position: fixed;
+ inset: 0;
+ z-index: 9999;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ padding: 16px;
+ background: rgba(8, 25, 38, 0.72);
+ backdrop-filter: blur(4px);
 }
 .lt-modal-box {
-  width: 100%;
-  max-width: 460px;
-  max-height: 85vh;
-  display: flex;
-  flex-direction: column;
-  border-radius: 18px;
-  background: #f8fafc;
-  color: #0f172a;
-  border: 1px solid #cbd5e1;
-  box-shadow: 0 22px 50px rgba(10, 37, 64, 0.38);
-  overflow: hidden;
+ width: 100%;
+ max-width: 460px;
+ max-height: 85vh;
+ display: flex;
+ flex-direction: column;
+ border-radius: 18px;
+ background: #f8fafc;
+ color: #0f172a;
+ border: 1px solid #cbd5e1;
+ box-shadow: 0 22px 50px rgba(10, 37, 64, 0.38);
+ overflow: hidden;
 }
 .lt-modal-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 15px 18px 13px;
-  background: linear-gradient(135deg, #0a2540 0%, #10375c 100%);
-  color: #ffffff;
+ display: flex;
+ align-items: flex-start;
+ justify-content: space-between;
+ gap: 12px;
+ padding: 15px 18px 13px;
+ background: linear-gradient(135deg, #0a2540 0%, #10375c 100%);
+ color: #ffffff;
 }
 .lt-modal-title {
-  margin: 0;
-  font-size: 15.5px;
-  font-weight: 800;
-  color: #ffffff;
+ margin: 0;
+ font-size: 15.5px;
+ font-weight: 800;
+ color: #ffffff;
 }
 .lt-modal-sub {
-  margin: 3px 0 0;
-  font-size: 11.5px;
-  color: #a7f3d0;
-  font-weight: 600;
+ margin: 3px 0 0;
+ font-size: 11.5px;
+ color: #a7f3d0;
+ font-weight: 600;
 }
 .lt-close-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
+ width: 32px;
+ height: 32px;
+ border-radius: 9px;
+ border: 1px solid rgba(255, 255, 255, 0.22);
+ background: rgba(255, 255, 255, 0.12);
+ color: #ffffff;
+ font-size: 18px;
+ line-height: 1;
+ cursor: pointer;
 }
 .lt-close-btn:active {
-  background: #059669;
-  border-color: #34d399;
+ background: #059669;
+ border-color: #34d399;
 }
 .lt-modal-body {
-  padding: 13px 16px;
-  overflow-y: auto;
-  background: #f1f5f9;
+ padding: 13px 16px;
+ overflow-y: auto;
+ background: #f1f5f9;
 }
 .lt-guide-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
+ list-style: none;
+ margin: 0;
+ padding: 0;
+ display: flex;
+ flex-direction: column;
+ gap: 9px;
 }
 .lt-guide-list li {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #ffffff;
-  border-left: 4px solid #10b981;
-  border-top: 1px solid #e2e8f0;
-  border-right: 1px solid #e2e8f0;
-  border-bottom: 1px solid #e2e8f0;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: #1e293b;
+ display: flex;
+ flex-direction: column;
+ gap: 5px;
+ padding: 10px 12px;
+ border-radius: 12px;
+ background: #ffffff;
+ border-left: 4px solid #10b981;
+ border-top: 1px solid #e2e8f0;
+ border-right: 1px solid #e2e8f0;
+ border-bottom: 1px solid #e2e8f0;
+ font-size: 12.5px;
+ line-height: 1.45;
+ color: #1e293b;
 }
 .lt-badge {
-  align-self: flex-start;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: #dcfce7;
-  color: #065f46;
-  border: 1px solid #6ee7b7;
-  font-size: 11px;
-  font-weight: 800;
+ align-self: flex-start;
+ padding: 2px 9px;
+ border-radius: 999px;
+ background: #dcfce7;
+ color: #065f46;
+ border: 1px solid #6ee7b7;
+ font-size: 11px;
+ font-weight: 800;
 }
 .lt-modal-footer {
-  padding: 11px 16px 14px;
-  background: #ffffff;
-  border-top: 1px solid #e2e8f0;
-  display: flex;
-  justify-content: flex-end;
+ padding: 11px 16px 14px;
+ background: #ffffff;
+ border-top: 1px solid #e2e8f0;
+ display: flex;
+ justify-content: flex-end;
 }
 .lt-ok-btn {
-  padding: 9px 18px;
-  border-radius: 10px;
-  border: none;
-  background: #059669;
-  color: #ffffff;
-  font-size: 12.5px;
-  font-weight: 800;
-  cursor: pointer;
+ padding: 9px 18px;
+ border-radius: 10px;
+ border: none;
+ background: #059669;
+ color: #ffffff;
+ font-size: 12.5px;
+ font-weight: 800;
+ cursor: pointer;
 }
 .lt-ok-btn:active {
-  background: #047857;
+ background: #047857;
 }
 
 </style>
@@ -1413,7 +1413,7 @@ body {
 
 <div class="top-header">
  <div class="header-row1" style="align-items:center;">
- <h1 class="brand-title">&#x1F4E6; Logistics Toolbox <span class="v-badge">V7.21</span></h1>
+ <h1 class="brand-title">&#x1F4E6; Logistics Toolbox <span class="v-badge">V7.22</span></h1>
  <span class="count-pill" id="headerCountPill">20 REKOD</span>
  </div>
  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px;">
@@ -1513,19 +1513,19 @@ body {
  <div class="dim-grid">
  <div class="field-wrap">
  <label for="inL">Length L (m)</label>
- <input type="number" step="0.01" id="inL" class="cream-input" value="2.2" oninput="recalcSizeEstimator()" autocomplete="off">
+ <input type="number" min="0" step="0.01" id="inL" class="cream-input" value="2.2" oninput="recalcSizeEstimator()" autocomplete="off">
  </div>
  <div class="field-wrap">
  <label for="inW">Width W (m) / Dia</label>
- <input type="number" step="0.01" id="inW" class="cream-input" value="0.9" oninput="recalcSizeEstimator()" autocomplete="off">
+ <input type="number" min="0" step="0.01" id="inW" class="cream-input" value="0.9" oninput="recalcSizeEstimator()" autocomplete="off">
  </div>
  <div class="field-wrap">
  <label for="inH">High H (m) / Dia</label>
- <input type="number" step="0.01" id="inH" class="cream-input" value="0.8" oninput="recalcSizeEstimator()" autocomplete="off">
+ <input type="number" min="0" step="0.01" id="inH" class="cream-input" value="0.8" oninput="recalcSizeEstimator()" autocomplete="off">
  </div>
  <div class="field-wrap">
  <label for="inGW">Anggaran GW / Unit (kg)</label>
- <input type="number" step="0.1" id="inGW" class="cream-input" placeholder="Pilihan" oninput="recalcSizeEstimator()" autocomplete="off">
+ <input type="number" min="0" step="0.1" id="inGW" class="cream-input" placeholder="Pilihan" oninput="recalcSizeEstimator()" autocomplete="off">
  </div>
  </div>
  <div class="preset-row" id="presetRow">
@@ -1544,21 +1544,21 @@ body {
  <div class="dim-grid" style="margin-bottom:8px;">
  <div class="field-wrap">
  <label>Lebar Roll Width (m)</label>
- <input type="number" step="0.05" id="rcWidth" class="form-input" value="4.0" oninput="calcRollSpec()">
+ <input type="number" min="0" step="0.05" id="rcWidth" class="form-input" value="4.0" oninput="calcRollSpec()">
  </div>
  <div class="field-wrap">
  <label>Panjang Roll Length (m)</label>
- <input type="number" step="1" id="rcLength" class="form-input" value="100" oninput="calcRollSpec()">
+ <input type="number" min="0" step="1" id="rcLength" class="form-input" value="100" oninput="calcRollSpec()">
  </div>
  <div class="field-wrap">
  <label>Mass / GSM (g/m&sup2;)</label>
- <input type="number" step="5" id="rcGsm" class="form-input" value="250" oninput="calcRollSpec()">
+ <input type="number" min="0" step="5" id="rcGsm" class="form-input" value="250" oninput="calcRollSpec()">
  </div>
  <div class="field-wrap">
  <label>Ketebalan (mm) / Core (cm)</label>
  <div style="display:flex;gap:4px;">
- <input type="number" step="0.1" id="rcThick" class="form-input" value="2.1" title="Ketebalan (mm)" oninput="calcRollSpec()">
- <input type="number" step="0.5" id="rcCore" class="form-input" value="10" title="Core Dia (cm)" oninput="calcRollSpec()">
+ <input type="number" min="0" step="0.1" id="rcThick" class="form-input" value="2.1" title="Ketebalan (mm)" oninput="calcRollSpec()">
+ <input type="number" min="0" step="0.5" id="rcCore" class="form-input" value="10" title="Core Dia (cm)" oninput="calcRollSpec()">
  </div>
  </div>
  </div>
@@ -1942,52 +1942,263 @@ body {
  <li>Tekan <strong>Deploy &rarr; Manage deployments &rarr; Edit &rarr; New version</strong> &rarr; <strong>Deploy</strong>.</li>
  <li>Salin <strong>Web app URL</strong> (<code>.../exec</code>) &amp; tampal dalam kotak di atas!</li>
  </ol>
- <button type="button" class="btn-sm-card" style="margin-bottom:6px;width:100%;" onclick="copyAppsScriptCode()">&#x1F4CB; Salin Kod Google Apps Script (Logistics Toolbox V7.21)</button>
- <textarea id="appsScriptCodeArea" class="code-snippet-box" readonly onclick="this.select()">function doGet(e) {
- var ss = SpreadsheetApp.getActiveSpreadsheet();
- var out = {};
- ss.getSheets().forEach(function(sh) {
- out[sh.getName()] = sh.getDataRange().getDisplayValues();
- });
- return ContentService.createTextOutput(JSON.stringify({ ok: true, sheets: out }))
- .setMimeType(ContentService.MimeType.JSON);
+ <button type="button" class="btn-sm-card" style="margin-bottom:6px;width:100%;" onclick="copyAppsScriptCode()">&#x1F4CB; Salin Kod Google Apps Script (Logistics Toolbox V7.22)</button>
+ <textarea id="appsScriptCodeArea" class="code-snippet-box" readonly onclick="this.select()">const GET_CACHE_KEY = 'logpc_sheets_v1';
+const GET_CACHE_TTL_SEC = 30;
+const MAX_CACHE_BYTES = 95000;
+const APP_TIMEZONE = 'Asia/Kuala_Lumpur';
+
+function jsonResponse(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function getExpectedApiToken() {
+  try {
+    const prop = PropertiesService.getScriptProperties().getProperty('API_TOKEN');
+    if (prop &amp;&amp; String(prop).trim()) return String(prop).trim();
+  } catch (ignore) {}
+  return '';
+}
+
+function isAuthorizedRequest(e, payload) {
+  const expected = getExpectedApiToken();
+  if (!expected) return true;
+  const fromBody = (payload &amp;&amp; payload.token !== undefined &amp;&amp; payload.token !== null) ? String(payload.token).trim() : '';
+  const fromQuery = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.token) ? String(e.parameter.token).trim() : '';
+  return (fromBody || fromQuery) === expected;
+}
+
+function isIgnoredSheetName(name) {
+  const s = String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  return s.indexOf('est calculator') !== -1 || s.indexOf('calculator') !== -1 || s.indexOf('est ') === 0;
+}
+
+function trimEmptyTrailingRows(rows) {
+  let end = rows.length;
+  while (end &gt; 0) {
+    const r = rows[end - 1];
+    const hasVal = r &amp;&amp; r.some(function(c) { return String(c || '').trim() !== ''; });
+    if (hasVal) break;
+    end--;
+  }
+  return end === rows.length ? rows : rows.slice(0, end);
+}
+
+function clearGetCache() {
+  try { CacheService.getScriptCache().remove(GET_CACHE_KEY); } catch (ignore) {}
+}
+
+function doGet(e) {
+  try {
+    if (!isAuthorizedRequest(e, null)) {
+      return jsonResponse({ ok: false, error: 'Akses ditolak: Token API tidak sah atau tiada.' });
+    }
+    const force = Boolean(e &amp;&amp; e.parameter &amp;&amp; (e.parameter.force === '1' || e.parameter.force === 'true'));
+    if (!force) {
+      try {
+        const cached = CacheService.getScriptCache().get(GET_CACHE_KEY);
+        if (cached) return ContentService.createTextOutput(cached).setMimeType(ContentService.MimeType.JSON);
+      } catch (ignore) {}
+    }
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheetsMap = {};
+    ss.getSheets().forEach(function(sh) {
+      const name = sh.getName();
+      if (isIgnoredSheetName(name)) return;
+      const lastRow = sh.getLastRow();
+      const lastCol = sh.getLastColumn();
+      if (lastRow &gt; 0 &amp;&amp; lastCol &gt; 0) {
+        sheetsMap[name] = trimEmptyTrailingRows(sh.getRange(1, 1, lastRow, lastCol).getDisplayValues());
+      } else {
+        sheetsMap[name] = [];
+      }
+    });
+    const outStr = JSON.stringify({ ok: true, sheets: sheetsMap });
+    const byteLen = Utilities.newBlob(outStr).getBytes().length;
+    if (byteLen &lt; MAX_CACHE_BYTES) {
+      try { CacheService.getScriptCache().put(GET_CACHE_KEY, outStr, GET_CACHE_TTL_SEC); } catch (ignore) {}
+    }
+    return ContentService.createTextOutput(outStr).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return jsonResponse({ ok: false, error: err.message });
+  }
+}
+
+function toNumOrBlank(val) {
+  if (val === null || val === undefined || val === '') return '';
+  const n = Number(String(val).replace(/,/g, '').trim());
+  return isNaN(n) ? '' : n;
+}
+
+function pickTruckVal(flatVal, nestedVal) {
+  const v = (flatVal !== undefined &amp;&amp; flatVal !== null &amp;&amp; flatVal !== '') ? flatVal : nestedVal;
+  const n = toNumOrBlank(v);
+  return (n !== '' &amp;&amp; n &gt; 0) ? n : '';
+}
+
+function cleanKey(parts) {
+  return parts.map(function(p) { return String(p || '').trim().toLowerCase().replace(/\s+/g, ''); }).join('|');
+}
+
+function isValidCalendarDate(y, m, d) {
+  if (y &lt; 1900 || y &gt; 2100 || m &lt; 1 || m &gt; 12 || d &lt; 1 || d &gt; 31) return false;
+  const dt = new Date(y, m - 1, d);
+  return dt.getFullYear() === y &amp;&amp; dt.getMonth() === (m - 1) &amp;&amp; dt.getDate() === d;
+}
+
+function pad2(n) { return ('0' + n).slice(-2); }
+
+function normalizeDateText(val, fallbackDate) {
+  const s = String(val || '').trim();
+  if (!s) return fallbackDate || '';
+  if (/^\d{4}-\d{1,2}-\d{1,2}T.+$/.test(s)) {
+    const parsedIso = new Date(s);
+    if (!isNaN(parsedIso.getTime())) return Utilities.formatDate(parsedIso, APP_TIMEZONE, 'dd/MM/yyyy');
+  }
+  const iso = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+  if (iso) {
+    const y = parseInt(iso[1], 10), m = parseInt(iso[2], 10), d = parseInt(iso[3], 10);
+    return isValidCalendarDate(y, m, d) ? (pad2(d) + '/' + pad2(m) + '/' + y) : (fallbackDate || s);
+  }
+  const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+  if (dmy) {
+    let a = parseInt(dmy[1], 10), b = parseInt(dmy[2], 10), y = parseInt(dmy[3], 10);
+    if (y &lt; 100) y += 2000;
+    if (isValidCalendarDate(y, b, a)) return pad2(a) + '/' + pad2(b) + '/' + y;
+    if (b &gt; 12 &amp;&amp; a &lt;= 12 &amp;&amp; isValidCalendarDate(y, a, b)) return pad2(b) + '/' + pad2(a) + '/' + y;
+    return fallbackDate || s;
+  }
+  return s;
+}
+
+function findSheetByNameInsensitive(ss, targetName) {
+  const exact = ss.getSheetByName(targetName);
+  if (exact) return exact;
+  const want = String(targetName || '').trim().toLowerCase();
+  if (!want) return null;
+  const sheets = ss.getSheets();
+  for (let i = 0; i &lt; sheets.length; i++) {
+    if (sheets[i].getName().trim().toLowerCase() === want) return sheets[i];
+  }
+  return null;
+}
+
+function writeRowWithTextDate(sh, rowIndex, rowValues) {
+  sh.getRange(rowIndex, 1).setNumberFormat('@');
+  sh.getRange(rowIndex, 1, 1, rowValues.length).setValues([rowValues]);
 }
 
 function doPost(e) {
- var ss = SpreadsheetApp.getActiveSpreadsheet();
- var payload = JSON.parse(e.postData.contents);
- var items = payload.records || [];
- var countApp = 0, countAo = 0;
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    const raw = (e &amp;&amp; e.postData &amp;&amp; e.postData.contents) ? e.postData.contents : '{}';
+    const payload = JSON.parse(raw);
+    if (!isAuthorizedRequest(e, payload)) {
+      return jsonResponse({ ok: false, error: 'Akses ditolak: Token API tidak sah atau tiada.' });
+    }
+    const records = Array.isArray(payload.records) ? payload.records : (payload.record ? [payload.record] : []);
+    if (!records.length) return jsonResponse({ ok: false, error: 'Tiada rekod diterima dalam permintaan.' });
 
- items.forEach(function(r) {
- if (r.targetTab === 'Article Out') {
- var aoSh = ss.getSheetByName('Article Out');
- if (aoSh) {
- var gw = Number(r.gw) || 0;
- var qtys = [r.t1, r.t3, r.t5, r.t10, r.tr20, r.tr40].map(function(v){ return Number(v) || 0; });
- var maxQty = Math.max.apply(null, qtys);
- var totWt = (gw > 0 && maxQty > 0) ? (gw * maxQty) : '';
- aoSh.appendRow([
- r.update || '', r.article || '', r.code || '', r.size || '',
- r.gw || '', totWt,
- r.t1 || '', r.t3 || '', r.t5 || '', r.t10 || '', r.tr20 || '', r.tr40 || '',
- r.packing || '',
- r.c20 || '', r.c40 || ''
- ]);
- countAo++;
- }
- } else {
- var sh = ss.getSheetByName('Rekod App') || ss.insertSheet('Rekod App');
- if (sh.getLastRow() === 0) {
- sh.appendRow(['Tarikh', 'Article', 'Item Code', 'Size', 'GW (kg)', "Kontena 20'", "Kontena 40'HC", "Susunan 40'", 'Nota']);
- }
- sh.appendRow([r.update || '', r.article || '', r.code || '', r.size || '', r.gw || '', r.c20 || '', r.c40 || '', r.susunan40 || '', r.packing || '']);
- countApp++;
- }
- });
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const todayDate = Utilities.formatDate(new Date(), APP_TIMEZONE, 'dd/MM/yyyy');
+    let savedCount = 0;
+    const savedIds = [], skipped = [], sheetCache = {};
 
- return ContentService.createTextOutput(JSON.stringify({ ok: true, count: items.length, rekodApp: countApp, articleOut: countAo }))
- .setMimeType(ContentService.MimeType.JSON);
+    function getSheetIndex(sh, isAO) {
+      const cacheKey = sh.getName() + '::' + (isAO ? 'AO' : 'APP');
+      if (sheetCache[cacheKey]) return sheetCache[cacheKey];
+      const minCols = isAO ? 16 : 10;
+      const lastRow = sh.getLastRow();
+      const byId = {}, bySig = {};
+      if (lastRow &gt; 1) {
+        const numCols = Math.max(sh.getLastColumn(), minCols);
+        const existing = sh.getRange(2, 1, lastRow - 1, numCols).getDisplayValues();
+        for (let i = 0; i &lt; existing.length; i++) {
+          const rowNum = i + 2;
+          if (isAO) {
+            const exId = String(existing[i][15] || '').trim();
+            const exDate = normalizeDateText(existing[i][0], '');
+            const exSig = cleanKey([exDate, existing[i][1], existing[i][2], existing[i][3], existing[i][6], existing[i][7], existing[i][8], existing[i][9], existing[i][10], existing[i][11]]);
+            if (exId &amp;&amp; !byId[exId]) byId[exId] = rowNum;
+            if (exSig &amp;&amp; !bySig[exSig]) bySig[exSig] = rowNum;
+          } else {
+            const exId = String(existing[i][9] || '').trim();
+            const exKey = cleanKey([existing[i][1], existing[i][2], existing[i][3]]);
+            if (exId &amp;&amp; !byId[exId]) byId[exId] = rowNum;
+            if (exKey &amp;&amp; !bySig[exKey]) bySig[exKey] = rowNum;
+          }
+        }
+      }
+      const idx = { lastRow: lastRow, byId: byId, bySig: bySig };
+      sheetCache[cacheKey] = idx;
+      return idx;
+    }
+
+    records.forEach(function(rec, recIdx) {
+      if (!rec) return;
+      const rawTab = (rec.targetTab || rec.sheet || 'Rekod App').toString().trim();
+      const isAO = rawTab.toLowerCase().indexOf('article out') !== -1;
+      let sh = isAO
+        ? (findSheetByNameInsensitive(ss, 'Article Out') || ss.insertSheet('Article Out'))
+        : (findSheetByNameInsensitive(ss, rawTab) || findSheetByNameInsensitive(ss, 'Rekod App') || ss.insertSheet('Rekod App'));
+      if (!sh) { skipped.push({ index: recIdx, reason: 'Helaian sasaran tidak ditemui: ' + rawTab }); return; }
+
+      const dateVal = normalizeDateText(rec.update, todayDate);
+      const article = (rec.article || '').toString().trim();
+      const code = (rec.code || '').toString().trim();
+      const size = (rec.size || '').toString().trim();
+      const gw = toNumOrBlank(rec.gw);
+      const note = (rec.note !== undefined &amp;&amp; rec.note !== null &amp;&amp; String(rec.note).trim() !== '') ? String(rec.note).trim() : (rec.packing || '').toString().trim();
+      const recId = (rec.id || '').toString().trim();
+      if (!article &amp;&amp; !code) { skipped.push({ index: recIdx, reason: 'Article dan Item Code kosong' }); return; }
+
+      if (isAO) {
+        if (sh.getLastRow() === 0) {
+          sh.appendRow(['Loading Time', 'Article', 'Item Code', 'Size', 'GW (kg)', 'Total Weight (kg)', 'Lori 1 Tan', 'Lori 3 Tan', 'Lori 5 Tan', 'Lori 10 Tan', "Lori 30' / Treler 20'", "Treler 40'", 'Note', "Kontena 20'", "Kontena 40'HC", 'Record_ID']);
+        }
+        const t = rec.trucks || {};
+        const t1 = pickTruckVal(rec.t1, t.t1), t3 = pickTruckVal(rec.t3, t.t3), t5 = pickTruckVal(rec.t5, t.t5), t10 = pickTruckVal(rec.t10, t.t10), tr20 = pickTruckVal(rec.tr20, t.tr20), tr40 = pickTruckVal(rec.tr40, t.tr40);
+        const maxQty = Math.max(Number(t1)||0, Number(t3)||0, Number(t5)||0, Number(t10)||0, Number(tr20)||0, Number(tr40)||0);
+        const calcWeight = (gw !== '' &amp;&amp; maxQty &gt; 0) ? (gw * maxQty) : '';
+        const totalWeight = toNumOrBlank(rec.totalWeight) !== '' ? toNumOrBlank(rec.totalWeight) : calcWeight;
+        const rowValues = [dateVal, article, code, size, gw, totalWeight, t1, t3, t5, t10, tr20, tr40, note, toNumOrBlank(rec.c20), toNumOrBlank(rec.c40), recId];
+        const idx = getSheetIndex(sh, true);
+        const newSig = cleanKey([dateVal, article, code, size, t1, t3, t5, t10, tr20, tr40]);
+        const targetRow = (recId &amp;&amp; idx.byId[recId]) ? idx.byId[recId] : (idx.bySig[newSig] || -1);
+        const writeRow = targetRow !== -1 ? targetRow : (idx.lastRow = Math.max(idx.lastRow, sh.getLastRow()) + 1);
+        writeRowWithTextDate(sh, writeRow, rowValues);
+        if (recId) idx.byId[recId] = writeRow;
+        if (newSig) idx.bySig[newSig] = writeRow;
+      } else {
+        if (sh.getLastRow() === 0) {
+          sh.appendRow(['Tarikh', 'Article', 'Item Code', 'Size', 'GW (kg)', "Kontena 20'", "Kontena 40'HC", "Susunan 40'", 'Nota', 'Record_ID']);
+        }
+        const sus40 = (rec.susunan40 || '').toString().trim();
+        const rowValues = [dateVal, article, code, size, gw, toNumOrBlank(rec.c20), toNumOrBlank(rec.c40), sus40, note, recId];
+        const idx = getSheetIndex(sh, false);
+        const newKey = cleanKey([article, code, size]);
+        const targetRow = (recId &amp;&amp; idx.byId[recId]) ? idx.byId[recId] : (newKey &amp;&amp; idx.bySig[newKey] ? idx.bySig[newKey] : -1);
+        const writeRow = targetRow !== -1 ? targetRow : (idx.lastRow = Math.max(idx.lastRow, sh.getLastRow()) + 1);
+        writeRowWithTextDate(sh, writeRow, rowValues);
+        if (recId) idx.byId[recId] = writeRow;
+        if (newKey) idx.bySig[newKey] = writeRow;
+      }
+      savedCount++;
+      if (recId) savedIds.push(recId);
+    });
+
+    SpreadsheetApp.flush();
+    clearGetCache();
+    if (savedCount === 0) return jsonResponse({ ok: false, count: 0, error: skipped.length ? skipped[0].reason : 'Tiada rekod dapat disimpan.' });
+    return jsonResponse({ ok: true, count: savedCount, ids: savedIds, skipped: skipped });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: err.message });
+  } finally {
+    try { lock.releaseLock(); } catch (ignore) {}
+  }
 }</textarea>
  </details>
  </div>
@@ -2172,7 +2383,7 @@ function doPost(e) {
  <div class="ai-drawer-sheet">
  <div class="ai-drawer-handle"></div>
  <div class="ai-drawer-head">
- <h3 class="ai-drawer-title" style="display:flex;align-items:center;gap:8px;">&#x2728; AI Quick Ask <span style="font-size:10px;background:#e0f2fe;color:#0284c7;padding:2px 6px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">Gudang Pintar V7.21 &#x2728;</span></h3>
+ <h3 class="ai-drawer-title" style="display:flex;align-items:center;gap:8px;">&#x2728; AI Quick Ask <span style="font-size:10px;background:#e0f2fe;color:#0284c7;padding:2px 6px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">Gudang Pintar V7.22 &#x2728;</span></h3>
  <button type="button" class="btn-del" onclick="closeAiQuickDrawer()">&times;</button>
  </div>
 
@@ -2204,13 +2415,13 @@ function doPost(e) {
  <details class="ai-local-note" style="background:#f8fafc;border-color:#cbd5e1;color:#334155;">
  <summary style="font-weight:800;cursor:pointer;">&#x2699; Tetapan Gemini API Key (Pilihan — Peranti Ini Sahaja)</summary>
  <div style="margin-top:6px;display:flex;gap:6px;">
- <input type="text" id="aiGeminiKeyInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="form-input" style="padding:7px 9px;font-size:12px;" placeholder="Tampal Gemini API Key (simpan di telefon ini sahaja)">
+ <input type="password" id="aiGeminiKeyInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="form-input" style="padding:7px 9px;font-size:12px;" placeholder="Tampal Gemini API Key (simpan di telefon ini sahaja)">
  </div>
  <div style="margin-top:6px;display:flex;gap:6px;">
- <select id="aiGeminiModelInput" class="form-input" style="padding:7px 9px;font-size:12px;background:#fff;width:150px;">
- <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Terkini)</option>
+ <select id="aiGeminiModelInput" class="form-input" style="padding:7px 9px;font-size:12px;background:#fff;width:175px;">
+ <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Terkini)</option>
+ <option value="gemini-2.5-flash">gemini-2.5-flash</option>
  <option value="gemini-2.0-flash">gemini-2.0-flash</option>
- <option value="gemini-2.0-flash-exp">gemini-2.0-flash-exp</option>
  </select>
  <button type="button" class="btn-sm-card blue-tint" style="padding:7px 10px;white-space:nowrap;" onclick="saveAiGeminiKey()">Simpan Key</button>
  </div>
@@ -2231,6 +2442,88 @@ const LOG_KOMBINASI_KEY = 'solmax_v7_0_log_kombinasi';
 const CUSTOM_KEY = 'solmax_v4_custom_records';
 const LAST_SYNC_KEY = 'solmax_v5_last_sync_ts';
 const APPS_SCRIPT_URL_KEY = 'solmax_v5_apps_script_url';
+const APP_TIMEZONE = 'Asia/Kuala_Lumpur';
+
+function getMytParts(dateInput = new Date()) {
+ const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+ if (isNaN(d.getTime())) return null;
+ const parts = new Intl.DateTimeFormat('en-GB', {
+ timeZone: APP_TIMEZONE,
+ year: 'numeric',
+ month: '2-digit',
+ day: '2-digit',
+ hour: '2-digit',
+ minute: '2-digit',
+ second: '2-digit',
+ hour12: false
+ }).formatToParts(d);
+ const map = {};
+ parts.forEach(p => { if (p.type !== 'literal') map[p.type] = p.value; });
+ if (map.hour === '24') map.hour = '00';
+ return map;
+}
+
+function getMytDateDMY(dateInput = new Date()) {
+ const p = getMytParts(dateInput);
+ return p ? `${p.day}/${p.month}/${p.year}` : '';
+}
+
+function getMytDateISO(dateInput = new Date()) {
+ const p = getMytParts(dateInput);
+ return p ? `${p.year}-${p.month}-${p.day}` : '';
+}
+
+function isValidCalendarDate(y, mo, d) {
+ if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+ const dt = new Date(y, mo - 1, d);
+ return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
+}
+
+function normalizeDateToDMY(val) {
+ const s = str(val);
+ if (!s || s === '-') return '';
+ if (/^\d{4}-\d{1,2}-\d{1,2}T.+$/.test(s)) {
+ const dmy = getMytDateDMY(s);
+ if (dmy) return dmy;
+ }
+ let m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+ if (m) {
+ const y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+ if (isValidCalendarDate(y, mo, d)) return `${String(d).padStart(2, '0')}/${String(mo).padStart(2, '0')}/${y}`;
+ return s;
+ }
+ m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+ if (m) {
+ const a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+ let y = parseInt(m[3], 10);
+ if (y < 100) y += 2000;
+ if (isValidCalendarDate(y, b, a)) return `${String(a).padStart(2, '0')}/${String(b).padStart(2, '0')}/${y}`;
+ if (b > 12 && a <= 12 && isValidCalendarDate(y, a, b)) return `${String(b).padStart(2, '0')}/${String(a).padStart(2, '0')}/${y}`;
+ return s;
+ }
+ return s;
+}
+
+function generateCustomRecordId(prefix = 'cust') {
+ return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function buildArticleOutSignature(r) {
+ const t = (r && r.trucks) ? r.trucks : {};
+ const dNorm = normalizeDateToDMY((r && (r.loadingTime || r.update)) || '');
+ return [
+ dNorm,
+ r ? r.article : '',
+ r ? r.code : '',
+ r ? r.size : '',
+ t.t1 ?? (r ? r.t1 : '') ?? '',
+ t.t3 ?? (r ? r.t3 : '') ?? '',
+ t.t5 ?? (r ? r.t5 : '') ?? '',
+ t.t10 ?? (r ? r.t10 : '') ?? '',
+ t.tr20 ?? (r ? r.tr20 : '') ?? '',
+ t.tr40 ?? (r ? r.tr40 : '') ?? ''
+ ].map(p => str(p).toLowerCase().replace(/\s+/g, '')).join('|');
+}
 
 // Had Berat Selamat (kg)
 const CONTAINER_WEIGHT_LIMIT_KG = 25000;
@@ -2470,6 +2763,7 @@ const SEED_ARTICLE_OUT = [
  }
 ];
 
+let baseArticleOutRecords = [];
 let articleOutRecords = [];
 let activePlanCont = '40';
 let activeCatSheet = 'ALL';
@@ -2530,8 +2824,9 @@ function saveAppsScriptUrl() {
 async function pushRecordsToAppsScript(recordsToPush, silent = false) {
  const url = getAppsScriptUrl();
  if (!url) {
+ const errMsg = 'URL Apps Script belum dipasang.';
  if (!silent) showToast('Sila pasang URL Apps Script dahulu pada butang API.');
- return false;
+ return { ok: false, count: 0, ids: [], skipped: [], error: errMsg };
  }
  const payloadStr = JSON.stringify({ records: recordsToPush });
  try {
@@ -2540,30 +2835,49 @@ async function pushRecordsToAppsScript(recordsToPush, silent = false) {
  redirect: 'follow',
  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
  body: payloadStr
- }, 12000);
- if (resp.ok) {
+ }, 15000);
+ if (!resp.ok) {
+ const errMsg = `HTTP ${resp.status} daripada Apps Script`;
+ if (!silent) showToast(`Gagal hantar ke Sheet: ${errMsg}`);
+ return { ok: false, count: 0, ids: [], skipped: [], error: errMsg };
+ }
  const resJson = await resp.json().catch(() => null);
- if (resJson && resJson.ok) {
- if (!silent) showToast(`Berjaya hantar ${recordsToPush.length} rekod ke Google Sheets!`);
- return true;
+ if (!resJson || typeof resJson !== 'object') {
+ const errMsg = 'Respons pelayan bukan JSON sah (semak akses Deploy: Anyone).';
+ if (!silent) showToast('Gagal hantar: respons pelayan tidak sah.');
+ return { ok: false, count: 0, ids: [], skipped: [], error: errMsg };
+ }
+ if (!resJson.ok) {
+ const errMsg = str(resJson.error) || 'Pelayan menolak penyimpanan rekod.';
+ if (!silent) showToast(`Ditolak pelayan: ${errMsg.slice(0, 60)}`);
+ return {
+ ok: false,
+ count: Number(resJson.count) || 0,
+ ids: Array.isArray(resJson.ids) ? resJson.ids : [],
+ skipped: Array.isArray(resJson.skipped) ? resJson.skipped : [],
+ error: errMsg
+ };
+ }
+ const count = Number(resJson.count) || 0;
+ const ids = Array.isArray(resJson.ids) ? resJson.ids : [];
+ const skipped = Array.isArray(resJson.skipped) ? resJson.skipped : [];
+ if (!silent) {
+ if (skipped.length > 0) {
+ showToast(`Dihantar ${count} rekod (${skipped.length} dilangkau).`);
+ } else {
+ showToast(`Berjaya hantar ${count} rekod ke Google Sheets!`);
  }
  }
+ return { ok: true, count, ids, skipped, error: '' };
  } catch (e) {
- try {
- await fetch(url, {
- method: 'POST',
- mode: 'no-cors',
- headers: { 'Content-Type': 'text/plain;charset=utf-8' },
- body: payloadStr
- });
- if (!silent) showToast(`Permintaan hantar (${recordsToPush.length} rekod) dihantar ke Google Sheets!`);
- return true;
- } catch (e2) {
- if (!silent) showToast('Gagal hantar ke Google Sheets: ' + e2.message);
- return false;
+ const errMsg = (typeof navigator !== 'undefined' && navigator.onLine === false)
+ ? 'Peranti berada dalam mod Offline'
+ : (e && e.name === 'AbortError'
+ ? 'Timeout sambungan (>15s)'
+ : (str(e && e.message) || 'Sambungan gagal / disekat CORS'));
+ if (!silent) showToast(`Gagal hantar: ${errMsg.slice(0, 55)}`);
+ return { ok: false, count: 0, ids: [], skipped: [], error: errMsg };
  }
- }
- return false;
 }
 
 async function pushManualRecordsToSheet() {
@@ -2571,20 +2885,65 @@ async function pushManualRecordsToSheet() {
  showToast('Tiada rekod manual untuk dihantar.');
  return;
  }
- const ok = await pushRecordsToAppsScript(customRecords, false);
- if (ok) {
- customRecords = customRecords.map(r => ({ ...r, syncedToSheet: true }));
+ let idsPatched = false;
+ customRecords = customRecords.map(r => {
+ if (r && r.id) return r;
+ idsPatched = true;
+ const prefix = r && r.targetTab === 'Article Out' ? 'cust_ao' : 'cust';
+ return { ...r, id: generateCustomRecordId(prefix) };
+ });
+ if (idsPatched) {
  localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRecords));
- refreshAllViews();
  }
+
+ const res = await pushRecordsToAppsScript(customRecords, false);
+ if (!res.ok) return;
+
+ const confirmedIds = new Set(res.ids);
+ const skippedIds = new Set(
+ res.skipped
+ .map(s => (customRecords[s.index] ? customRecords[s.index].id : ''))
+ .filter(Boolean)
+ );
+ const allConfirmedNoIds = res.ids.length === 0 && res.count > 0 && res.skipped.length === 0;
+
+ customRecords = customRecords.map(r => {
+ if (confirmedIds.has(r.id) || allConfirmedNoIds) {
+ return { ...r, syncedToSheet: true };
+ }
+ if (skippedIds.has(r.id)) {
+ return { ...r, syncedToSheet: false };
+ }
+ return r;
+ });
+ localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRecords));
+ rebuildArticleOutRecords();
+ refreshAllViews();
 }
 
 function getAllCatalogRecords() {
- const localKeys = new Set(customRecords.map(r => `${str(r.article).toLowerCase()}|${str(r.code).toLowerCase()}|${str(r.size).toLowerCase()}`));
+ const localAppKeys = new Set(
+ customRecords
+ .filter(r => (r.targetTab || 'Rekod App') !== 'Article Out')
+ .map(r => `${str(r.article).toLowerCase()}|${str(r.code).toLowerCase()}|${str(r.size).toLowerCase()}`)
+ );
+ const localAoIds = new Set(
+ customRecords
+ .filter(r => r.targetTab === 'Article Out' && r.id)
+ .map(r => str(r.id))
+ );
+ const localAoSigs = new Set(
+ customRecords
+ .filter(r => r.targetTab === 'Article Out')
+ .map(r => buildArticleOutSignature(r))
+ );
  const filteredBase = baseCatalogRecords.filter(r => {
  if (r.sheet === 'Rekod App') {
  const k = `${str(r.article).toLowerCase()}|${str(r.code).toLowerCase()}|${str(r.size).toLowerCase()}`;
- if (localKeys.has(k)) return false;
+ if (localAppKeys.has(k)) return false;
+ } else if (r.sheet === 'Article Out') {
+ if (r.id && localAoIds.has(str(r.id))) return false;
+ if (localAoSigs.has(buildArticleOutSignature(r))) return false;
  }
  return true;
  });
@@ -2604,17 +2963,12 @@ function str(v) {
 
 function formatSyncTimestamp(isoOrDate) {
  if (!isoOrDate) return 'Belum pernah';
- const d = new Date(isoOrDate);
- if (isNaN(d.getTime())) return String(isoOrDate);
- const day = String(d.getDate()).padStart(2, '0');
- const mon = String(d.getMonth() + 1).padStart(2, '0');
- const yr = d.getFullYear();
- let hr = d.getHours();
- const min = String(d.getMinutes()).padStart(2, '0');
- const sec = String(d.getSeconds()).padStart(2, '0');
- const ampm = hr >= 12 ? 'PM' : 'AM';
- hr = hr % 12 || 12;
- return `${day}/${mon}/${yr}, ${hr}:${min}:${sec} ${ampm}`;
+ const p = getMytParts(isoOrDate);
+ if (!p) return String(isoOrDate);
+ const hr24 = parseInt(p.hour, 10);
+ const ampm = hr24 >= 12 ? 'PM' : 'AM';
+ const hr12 = hr24 % 12 || 12;
+ return `${p.day}/${p.month}/${p.year}, ${hr12}:${p.minute}:${p.second} ${ampm} (MYT)`;
 }
 
 function updateLastSyncDisplay(tsIso) {
@@ -2682,17 +3036,18 @@ function parseRecordDateScore(dStr) {
  const s = String(dStr).trim();
  let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
  if (m) {
- const d = parseInt(m[1], 10);
- const mo = parseInt(m[2], 10) - 1;
+ const a = parseInt(m[1], 10);
+ const b = parseInt(m[2], 10);
  let yr = parseInt(m[3], 10);
  if (yr < 100) yr += 2000;
- const ts = new Date(yr, mo, d).getTime();
- return isNaN(ts) ? 0 : ts;
+ if (isValidCalendarDate(yr, b, a)) return new Date(yr, b - 1, a).getTime();
+ if (b > 12 && a <= 12 && isValidCalendarDate(yr, a, b)) return new Date(yr, a - 1, b).getTime();
+ return 0;
  }
  m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
  if (m) {
- const ts = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10)).getTime();
- return isNaN(ts) ? 0 : ts;
+ const yr = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+ return isValidCalendarDate(yr, mo, d) ? new Date(yr, mo - 1, d).getTime() : 0;
  }
  const parsed = Date.parse(s);
  return isNaN(parsed) ? 0 : parsed;
@@ -3271,7 +3626,7 @@ function parseArticleOutSheet(rows) {
  let col = {
  loadingTime: 0, article: 1, code: 2, size: 3, gw: 4, totalWeight: 5,
  t1: 6, t3: 7, t5: 8, t10: 9, tr20: 10, tr40: 11, note: 12,
- c20: -1, c40: -1
+ c20: -1, c40: -1, recId: -1
  };
 
  for (let i = 0; i < Math.min(rows.length, 8); i++) {
@@ -3285,17 +3640,18 @@ function parseArticleOutSheet(rows) {
  else if (h === 'size') col.size = idx;
  else if (h.includes('gw')) col.gw = idx;
  else if (h.includes('total weight')) col.totalWeight = idx;
- else if (h.includes('1 tan')) col.t1 = idx;
- else if (h.includes('3 tan')) col.t3 = idx;
- else if (h.includes('5 tan')) col.t5 = idx;
- else if (h.includes('10 tan')) col.t10 = idx;
+ else if (h.includes('1 tan') || h === '1t') col.t1 = idx;
+ else if (h.includes('3 tan') || h === '3t') col.t3 = idx;
+ else if (h.includes('5 tan') || h === '5t') col.t5 = idx;
+ else if (h.includes('10 tan') || h === '10t') col.t10 = idx;
  else if (h.includes('kontena') || h.includes('container')) {
  if (h.includes("20'") || h.includes('20ft') || h.includes('20')) col.c20 = idx;
  else if (h.includes("40'") || h.includes('40hc') || h.includes('40')) col.c40 = idx;
  }
  else if (h.includes("30'") || ((h.includes('lori') || h.includes('treler')) && (h.includes("20'") || h.includes('20ft')))) col.tr20 = idx;
- else if (h.includes('treler') || (h.includes('lori') && h.includes("40'"))) col.tr40 = idx;
- else if (h.includes('note')) col.note = idx;
+ else if (h.includes('treler') || h === "40'" || (h.includes('lori') && h.includes("40'"))) col.tr40 = idx;
+ else if (h.includes('note') || h === 'nota') col.note = idx;
+ else if (h === 'record_id' || h === 'record id' || h === 'rec_id') col.recId = idx;
  });
  break;
  }
@@ -3345,6 +3701,7 @@ function parseArticleOutSheet(rows) {
  const c40 = (rawC40 !== null && rawC40 > 0) ? rawC40 : null;
 
  out.push({
+ id: (col.recId !== -1 && r[col.recId] !== undefined) ? str(r[col.recId]) : '',
  article: art || code.split(' ')[0],
  code: code || art,
  size,
@@ -3429,6 +3786,7 @@ function articleOutToCatalogItems(aoList) {
  return aoList.map(r => {
  const d = parseSizePair(r.size);
  return {
+ id: r.id || '',
  sheet: 'Article Out',
  article: r.article,
  code: r.code,
@@ -3473,11 +3831,12 @@ function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
  .finally(() => clearTimeout(id));
 }
 
-async function syncViaAppsScript() {
+async function syncViaAppsScript(force = false) {
  const apiUrl = getAppsScriptUrl();
  if (!apiUrl) throw new Error('Tiada URL Apps Script');
  const sep = apiUrl.includes('?') ? '&' : '?';
- const resp = await fetchWithTimeout(`${apiUrl}${sep}_t=${Date.now()}`, { method: 'GET', redirect: 'follow' }, 12000);
+ const forceParam = force ? '&force=1' : '';
+ const resp = await fetchWithTimeout(`${apiUrl}${sep}_t=${Date.now()}${forceParam}`, { method: 'GET', redirect: 'follow' }, 12000);
  if (!resp.ok) throw new Error(`HTTP ${resp.status} daripada Apps Script`);
  const data = await resp.json();
  if (!data || !data.ok || !data.sheets) throw new Error('Format JSON Apps Script tidak sah');
@@ -3528,26 +3887,14 @@ async function syncViaXlsxExport() {
  throw new Error('Pustaka SheetJS (XLSX) belum dimuatkan');
  }
  const baseUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/export?format=xlsx&_t=${Date.now()}`;
- const candidates = [
- { url: baseUrl, label: 'XLSX Export' },
- { url: `https://corsproxy.io/?${encodeURIComponent(baseUrl)}`, label: 'XLSX Proxy' },
- { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(baseUrl)}`, label: 'XLSX Mirror' }
- ];
- let lastErr = 'Gagal memuat turun XLSX';
- for (const c of candidates) {
  try {
- const resp = await fetchWithTimeout(c.url, { method: 'GET', mode: 'cors', credentials: 'omit' }, 11000);
- if (!resp.ok) {
- lastErr = `HTTP ${resp.status}`;
- continue;
- }
+ const resp = await fetchWithTimeout(baseUrl, { method: 'GET', mode: 'cors', credentials: 'omit' }, 11000);
+ if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
  const buf = await resp.arrayBuffer();
- return parseWorkbookBuffer(buf, c.label);
+ return parseWorkbookBuffer(buf, 'XLSX Export');
  } catch (e) {
- lastErr = e.name === 'AbortError' ? 'Timeout (>11s)' : (e.message || 'Disekat CORS/WebView');
+ throw new Error(e.name === 'AbortError' ? 'Timeout (>11s)' : (e.message || 'Disekat CORS/WebView'));
  }
- }
- throw new Error(lastErr);
 }
 
 function fetchJsonpSheet(sheetName) {
@@ -3628,7 +3975,7 @@ async function syncGoogleSheets(notify = false) {
 
  let result;
  if (getAppsScriptUrl()) {
- result = await syncViaAppsScript();
+ result = await syncViaAppsScript(notify);
  } else {
  try {
  result = await syncViaXlsxExport();
@@ -3639,14 +3986,15 @@ async function syncGoogleSheets(notify = false) {
 
  if (result.newCat && result.newCat.length > 0) baseCatalogRecords = result.newCat;
  if (result.newFab && result.newFab.length > 0) fabInternalRecords = result.newFab;
- if (result.newAo && result.newAo.length > 0) articleOutRecords = result.newAo;
+ if (result.newAo && result.newAo.length > 0) baseArticleOutRecords = result.newAo;
  if (result.newLk && result.newLk.length > 0) logKombinasiRecords = result.newLk;
 
  const nowIso = new Date().toISOString();
  localStorage.setItem(CACHE_KEY, JSON.stringify(baseCatalogRecords));
  localStorage.setItem(FAB_INT_KEY, JSON.stringify(fabInternalRecords));
- localStorage.setItem(ARTICLE_OUT_KEY, JSON.stringify(articleOutRecords));
+ localStorage.setItem(ARTICLE_OUT_KEY, JSON.stringify(baseArticleOutRecords));
  localStorage.setItem(LOG_KOMBINASI_KEY, JSON.stringify(logKombinasiRecords));
+ rebuildArticleOutRecords();
  localStorage.setItem(LAST_SYNC_KEY, nowIso);
 
  dotEl.classList.remove('err');
@@ -3700,13 +4048,14 @@ function handleManualExcel(ev) {
  if (newCat.length > 0 || newAo.length > 0 || newLk.length > 0) {
  if (newCat.length > 0) baseCatalogRecords = newCat;
  if (newFab.length > 0) fabInternalRecords = newFab;
- if (newAo.length > 0) articleOutRecords = newAo;
+ if (newAo.length > 0) baseArticleOutRecords = newAo;
  if (newLk.length > 0) logKombinasiRecords = newLk;
  const nowIso = new Date().toISOString();
  localStorage.setItem(CACHE_KEY, JSON.stringify(baseCatalogRecords));
  localStorage.setItem(FAB_INT_KEY, JSON.stringify(fabInternalRecords));
- localStorage.setItem(ARTICLE_OUT_KEY, JSON.stringify(articleOutRecords));
+ localStorage.setItem(ARTICLE_OUT_KEY, JSON.stringify(baseArticleOutRecords));
  localStorage.setItem(LOG_KOMBINASI_KEY, JSON.stringify(logKombinasiRecords));
+ rebuildArticleOutRecords();
  localStorage.setItem(LAST_SYNC_KEY, nowIso);
  const dotEl = document.getElementById('syncDot');
  dotEl.classList.remove('err');
@@ -3728,6 +4077,67 @@ function handleManualExcel(ev) {
  reader.readAsArrayBuffer(file);
 }
 
+function rebuildArticleOutRecords() {
+ const base = Array.isArray(baseArticleOutRecords) ? [...baseArticleOutRecords] : [];
+ const seenIds = new Set();
+ const seenSigs = new Set();
+
+ base.forEach(r => {
+ if (r && r.id) seenIds.add(str(r.id));
+ seenSigs.add(buildArticleOutSignature(r));
+ });
+
+ const manualAoRows = [];
+ customRecords
+ .filter(r => r && r.targetTab === 'Article Out')
+ .forEach(r => {
+ const sig = buildArticleOutSignature(r);
+ if ((r.id && seenIds.has(str(r.id))) || seenSigs.has(sig)) return;
+ if (r.id) seenIds.add(str(r.id));
+ seenSigs.add(sig);
+ const t = r.trucks || {};
+ const t1 = r.t1 ?? t.t1 ?? null;
+ const t3 = r.t3 ?? t.t3 ?? null;
+ const t5 = r.t5 ?? t.t5 ?? null;
+ const t10 = r.t10 ?? t.t10 ?? null;
+ const tr20 = r.tr20 ?? t.tr20 ?? null;
+ const tr40 = r.tr40 ?? t.tr40 ?? null;
+ const maxQ = Math.max(t1 || 0, t3 || 0, t5 || 0, t10 || 0, tr20 || 0, tr40 || 0);
+ manualAoRows.push({
+ id: r.id || '',
+ article: r.article,
+ code: r.code,
+ size: r.size,
+ gw: r.gw,
+ totalWeight: r.totalWeight ?? ((r.gw && maxQ) ? r.gw * maxQ : null),
+ trucks: { t1, t3, t5, t10, tr20, tr40 },
+ c20: (r.c20 && r.c20 > 0) ? r.c20 : null,
+ c40: (r.c40 && r.c40 > 0) ? r.c40 : null,
+ loadingTime: r.loadingTime || r.update || '-',
+ note: r.note || r.packing || '',
+ isManual: true
+ });
+ });
+
+ const merged = [...manualAoRows, ...base];
+ const saFromCat = (baseCatalogRecords || []).filter(r => r.sheet === 'SA (Internal)');
+ if (saFromCat.length > 0) {
+ const mappedSa = mapSaCatalogToLoriRows(saFromCat);
+ const existingKeys = new Set(
+ merged.map(x => `${str(x.article).toLowerCase()}|${str(x.code).toLowerCase()}|${str(x.size).toLowerCase()}`)
+ );
+ mappedSa.forEach(item => {
+ const k = `${str(item.article).toLowerCase()}|${str(item.code).toLowerCase()}|${str(item.size).toLowerCase()}`;
+ if (!existingKeys.has(k)) {
+ existingKeys.add(k);
+ merged.push(item);
+ }
+ });
+ }
+
+ articleOutRecords = merged;
+}
+
 function loadInitialData() {
  try {
  const c = localStorage.getItem(CACHE_KEY);
@@ -3738,27 +4148,16 @@ function loadInitialData() {
  baseCatalogRecords = c ? JSON.parse(c) : SEED_CATALOG;
  fabInternalRecords = f ? JSON.parse(f) : SEED_FAB_INTERNAL;
  customRecords = m ? JSON.parse(m) : [];
- articleOutRecords = ao ? JSON.parse(ao) : SEED_ARTICLE_OUT;
+ baseArticleOutRecords = ao ? JSON.parse(ao) : SEED_ARTICLE_OUT;
  logKombinasiRecords = lk ? JSON.parse(lk) : SEED_LOG_KOMBINASI;
- const saFromCat = (baseCatalogRecords || []).filter(r => r.sheet === 'SA (Internal)');
- if (saFromCat.length > 0) {
- const mappedSa = mapSaCatalogToLoriRows(saFromCat);
- const existingKeys = new Set(articleOutRecords.map(x => `${String(x.article||'').toLowerCase()}|${String(x.code||'').toLowerCase()}|${String(x.size||'').toLowerCase()}`));
- mappedSa.forEach(item => {
- const k = `${String(item.article||'').toLowerCase()}|${String(item.code||'').toLowerCase()}|${String(item.size||'').toLowerCase()}`;
- if (!existingKeys.has(k)) {
- existingKeys.add(k);
- articleOutRecords.push(item);
- }
- });
- }
  } catch (e) {
  baseCatalogRecords = SEED_CATALOG;
  fabInternalRecords = SEED_FAB_INTERNAL;
  customRecords = [];
- articleOutRecords = SEED_ARTICLE_OUT;
+ baseArticleOutRecords = SEED_ARTICLE_OUT;
  logKombinasiRecords = SEED_LOG_KOMBINASI;
  }
+ rebuildArticleOutRecords();
  updateApiBadgeUI();
  updateLastSyncDisplay();
  refreshAllViews();
@@ -3837,7 +4236,7 @@ function buildKombinasiBadgeHtml(matchedLogs, searchKeyword, contextHint = '') {
  ? `${actualTrips.length} rekod kombinasi lepas`
  : `${matchedLogs.length} rujukan piawaian`;
  return `
- <div class="kombinasi-inline-badge" onclick="openKombinasiWithSearch('${esc(searchKeyword)}')">
+ <div class="kombinasi-inline-badge" data-komb-search="${esc(searchKeyword)}" onclick="openKombinasiWithSearch(this.getAttribute('data-komb-search'))">
  <div class="kib-text">
  &#x1F4A1; <strong>Ada ${countLabel}</strong> (${esc(sampleCodes)})${contextHint ? ' &bull; ' + esc(contextHint) : ''}
  </div>
@@ -3949,7 +4348,7 @@ function copyKombinasiItemWA(idx) {
  const r = renderedKombinasiSlice[idx];
  if (!r) return;
  const lines = [
- `*Rujukan Log Kombinasi (Logistics Toolbox V7.21)*`,
+ `*Rujukan Log Kombinasi (Logistics Toolbox V7.22)*`,
  `Kod Produk: *${r.kod}*`,
  `Saiz Asas: ${r.saiz || '-'} | Kenderaan: *${r.kenderaan || '-'}*`,
  `Kombinasi: ${r.kombinasi || '-'}`
@@ -4003,11 +4402,11 @@ function toggleRollCalc() {
 let lastRollCalc = { L: 4.0, D_m: 0.53, gw: 108 };
 
 function calcRollSpec() {
- const w = parseFloat(document.getElementById('rcWidth').value) || 0;
- const l = parseFloat(document.getElementById('rcLength').value) || 0;
- const gsm = parseFloat(document.getElementById('rcGsm').value) || 0;
- const thick = parseFloat(document.getElementById('rcThick').value) || 0;
- const coreCm = parseFloat(document.getElementById('rcCore').value) || 10;
+ const w = Math.max(0, parseFloat(document.getElementById('rcWidth').value) || 0);
+ const l = Math.max(0, parseFloat(document.getElementById('rcLength').value) || 0);
+ const gsm = Math.max(0, parseFloat(document.getElementById('rcGsm').value) || 0);
+ const thick = Math.max(0, parseFloat(document.getElementById('rcThick').value) || 0);
+ const coreCm = Math.max(0, parseFloat(document.getElementById('rcCore').value) || 10);
 
  const dCm = Math.sqrt(Math.pow(coreCm, 2) + (40 * l * thick) / Math.PI);
  const dM = dCm / 100;
@@ -4040,10 +4439,11 @@ function applyPreset(L, W, H, btn) {
 }
 
 function recalcSizeEstimator() {
- const L = parseFloat(document.getElementById('inL').value) || 0;
- const W = parseFloat(document.getElementById('inW').value) || 0;
- const H = parseFloat(document.getElementById('inH').value) || 0;
- const gwUnit = num(document.getElementById('inGW').value);
+ const L = Math.max(0, parseFloat(document.getElementById('inL').value) || 0);
+ const W = Math.max(0, parseFloat(document.getElementById('inW').value) || 0);
+ const H = Math.max(0, parseFloat(document.getElementById('inH').value) || 0);
+ const rawGwUnit = num(document.getElementById('inGW').value);
+ const gwUnit = (rawGwUnit !== null && rawGwUnit > 0) ? rawGwUnit : null;
 
  const C40 = { L: 12.00, W: 2.28, H: 2.59 };
  const C20 = { L: 6.00, W: 2.28, H: 2.28 };
@@ -4197,7 +4597,7 @@ function copyAnggaranWA() {
  const p20 = document.getElementById('res20Pcs').textContent.trim();
  const w20 = document.getElementById('res20Weight').textContent.trim();
  const lines = [
- `*Anggaran Muatan Kontena (Logistics Toolbox V7.21)*`,
+ `*Anggaran Muatan Kontena (Logistics Toolbox V7.22)*`,
  `Dimensi: ${L}m (L) x ${W}m (W) x ${H}m (H)`,
  `Container 40'HC: *${p40}* (Julat: ${r40})${w40 !== '-' ? ' | Berat: ' + w40 : ''}`,
  `Container 20': *${p20}*${w20 !== '-' ? ' | Berat: ' + w20 : ''}`
@@ -4547,13 +4947,14 @@ function recalcGabungan() {
  const activeItems = [];
  gabunganList.forEach(row => {
  const it = resolveRowItem(row, masterItems, 'CONT');
- if (!it || !row.qty) return;
+ const qty = Math.max(0, Number(row.qty) || 0);
+ if (!it || qty <= 0) return;
  activeItems.push(it);
  const ec = getEffectiveContainerCap(it);
- if (ec.c40 > 0) sum40 += row.qty / ec.c40;
- if (ec.c20 > 0) sum20 += row.qty / ec.c20;
+ if (ec.c40 > 0) sum40 += qty / ec.c40;
+ if (ec.c20 > 0) sum20 += qty / ec.c20;
  const unitGw = it.gw || ec.gw;
- if (unitGw) totalKg += row.qty * unitGw;
+ if (unitGw) totalKg += qty * unitGw;
  });
  document.getElementById('gab40Cont').innerHTML = `${sum40.toFixed(2)} <span>kontena</span>`;
  document.getElementById('gab40Detail').innerHTML = `Jumlah Ruang: <strong>${Math.round(sum40 * 100)}%</strong><br>Anggaran Berat: <strong>${totalKg ? totalKg.toLocaleString() + ' kg' : '-'}</strong>`;
@@ -4599,7 +5000,8 @@ function recalcCampuran() {
 
  campuranList.forEach(row => {
  const it = resolveRowItem(row, masterItems, targetMode);
- if (!it || !row.qty) return;
+ const qty = Math.max(0, Number(row.qty) || 0);
+ if (!it || qty <= 0) return;
  activeItems.push(it);
  const ec = getEffectiveContainerCap(it);
  let cap = null;
@@ -4608,13 +5010,13 @@ function recalcCampuran() {
  else cap = getTruckCapForCatalogItem(it, cont);
 
  if (cap && cap > 0) {
- ratio += row.qty / cap;
+ ratio += qty / cap;
  } else if (targetSpec.isTruck) {
  missingTruckData++;
  }
- units += row.qty;
+ units += qty;
  const unitGw = it.gw || ec.gw;
- if (unitGw) kg += row.qty * unitGw;
+ if (unitGw) kg += qty * unitGw;
  });
 
  const pct = Math.round(ratio * 100);
@@ -4674,7 +5076,7 @@ function copyGabunganWA() {
  const d20 = document.getElementById('gab20Detail').innerText.replace(/\n+/g, ' | ').trim();
 
  const lines = [
- `*Keperluan Kontena (Logistics Toolbox V7.21)*`,
+ `*Keperluan Kontena (Logistics Toolbox V7.22)*`,
  ...(itemLines.length ? itemLines : ['• Tiada item dipilih']),
  `40'HC: *${c40}* (${d40})`,
  `20' Std: *${c20}* (${d20})`
@@ -4920,8 +5322,8 @@ function renderCatalog() {
  <button type="button" class="btn-sm-card green-tint" onclick="sendCatalogItemToLori(${idx})">&#x1F69B; Kira Lori</button>
  <button type="button" class="btn-sm-card" onclick="copyCatalogItemWA(${idx})">&#x1F4CB; Salin WA</button>
  ${isManual ? `
- <button type="button" class="btn-sm-card" onclick="openCustomModal('${esc(r.id)}')">&#x270F; Edit</button>
- <button type="button" class="btn-sm-card danger" onclick="deleteCustomRecord('${esc(r.id)}')">&#x1F5D1; Padam</button>
+ <button type="button" class="btn-sm-card" data-id="${esc(r.id)}" onclick="openCustomModal(this.getAttribute('data-id'))">&#x270F; Edit</button>
+ <button type="button" class="btn-sm-card danger" data-id="${esc(r.id)}" onclick="deleteCustomRecord(this.getAttribute('data-id'))">&#x1F5D1; Padam</button>
  ` : ''}
  </div>
  </div>
@@ -5571,7 +5973,7 @@ function renderLoriSearch() {
  <div class="irc-actions">
  <div class="irc-date">&#x1F69A; Loading: <strong>${esc(r.loadingTime || '-')}</strong></div>
  <div class="irc-btns">
- <button type="button" class="btn-sm-card" onclick="selectArticleForCalc('${esc(r.article)}', '${esc(r.size || '')}')">&#x1F3AF; Kira Lori</button>
+ <button type="button" class="btn-sm-card" data-art="${esc(r.article)}" data-size="${esc(r.size || '')}" onclick="selectArticleForCalc(this.getAttribute('data-art'), this.getAttribute('data-size'))">&#x1F3AF; Kira Lori</button>
  <button type="button" class="btn-sm-card" onclick="copyLoriItemWA(${idx})">&#x1F4CB; Salin WA</button>
  </div>
  </div>
@@ -5614,7 +6016,7 @@ function copyLoriItemWA(idx) {
  if (ec.c20) contParts.push(`Kontena - 20': ${ec.c20} unit`);
  if (ec.c40) contParts.push(`Kontena - 40'HC: ${ec.c40} unit`);
  const lines = [
- `*Rekod Lori & Kontena Article Out (Logistics Toolbox V7.21)*`,
+ `*Rekod Lori & Kontena Article Out (Logistics Toolbox V7.22)*`,
  `Article: *${r.article}* (${r.code})`,
  `Saiz: ${r.size || '-'}`,
  `Lori / Treler: ${usedTrucks.length ? usedTrucks.join(' | ') : 'Tiada rekod'}`
@@ -5655,6 +6057,7 @@ function openCustomModal(editId = '') {
  if (editId) {
  const rec = customRecords.find(r => r.id === editId);
  if (!rec) return;
+ const t = rec.trucks || {};
  document.getElementById('customModalTitle').textContent = 'Edit Rekod Manual';
  document.getElementById('cmTargetTab').value = rec.targetTab || 'Rekod App';
  toggleCustomModalTabFields();
@@ -5665,16 +6068,16 @@ function openCustomModal(editId = '') {
  document.getElementById('cmC20').value = rec.c20 ?? '';
  document.getElementById('cmC40').value = rec.c40 ?? '';
  document.getElementById('cmSus40').value = rec.susunan40 || '';
- document.getElementById('cmT1').value = rec.t1 ?? '';
- document.getElementById('cmT3').value = rec.t3 ?? '';
- document.getElementById('cmT5').value = rec.t5 ?? '';
- document.getElementById('cmT10').value = rec.t10 ?? '';
- document.getElementById('cmTr20').value = rec.tr20 ?? '';
- document.getElementById('cmTr40').value = rec.tr40 ?? '';
+ document.getElementById('cmT1').value = (rec.t1 ?? t.t1) ?? '';
+ document.getElementById('cmT3').value = (rec.t3 ?? t.t3) ?? '';
+ document.getElementById('cmT5').value = (rec.t5 ?? t.t5) ?? '';
+ document.getElementById('cmT10').value = (rec.t10 ?? t.t10) ?? '';
+ document.getElementById('cmTr20').value = (rec.tr20 ?? t.tr20) ?? '';
+ document.getElementById('cmTr40').value = (rec.tr40 ?? t.tr40) ?? '';
  document.getElementById('cmAoC20').value = rec.c20 ?? '';
  document.getElementById('cmAoC40').value = rec.c40 ?? '';
- document.getElementById('cmDate').value = rec.update || '';
- document.getElementById('cmPacking').value = rec.packing || '';
+ document.getElementById('cmDate').value = rec.update || rec.loadingTime || '';
+ document.getElementById('cmPacking').value = rec.packing || rec.note || '';
  } else {
  document.getElementById('customModalTitle').textContent = 'Tambah Rekod Item Baharu';
  document.getElementById('cmTargetTab').value = 'Rekod App';
@@ -5694,7 +6097,7 @@ function openCustomModal(editId = '') {
  document.getElementById('cmTr40').value = '';
  document.getElementById('cmAoC20').value = '';
  document.getElementById('cmAoC40').value = '';
- document.getElementById('cmDate').value = new Date().toLocaleDateString('en-GB');
+ document.getElementById('cmDate').value = getMytDateDMY();
  document.getElementById('cmPacking').value = '';
  }
  document.getElementById('customModal').classList.add('open');
@@ -5709,84 +6112,69 @@ async function saveCustomRecord() {
  const art = str(document.getElementById('cmArticle').value).toUpperCase();
  const code = str(document.getElementById('cmCode').value);
  const size = str(document.getElementById('cmSize').value);
- const gw = num(document.getElementById('cmGW').value);
+ const rawGw = num(document.getElementById('cmGW').value);
+ const gw = (rawGw !== null && rawGw > 0) ? rawGw : null;
  const packing = str(document.getElementById('cmPacking').value);
  const dateVal = str(document.getElementById('cmDate').value);
  const autoPush = document.getElementById('cmAutoPush').checked;
- const todayStr = new Date().toLocaleDateString('en-GB');
- const finalDate = dateVal || todayStr;
+ const todayStr = getMytDateDMY();
+ const finalDate = normalizeDateToDMY(dateVal) || todayStr;
+ const pair = parseSizePair(size);
+ const editId = document.getElementById('editCustomId').value;
+ const posNum = (v) => { const n = num(v); return (n !== null && n > 0) ? n : null; };
 
  if (!art || !code) {
  showToast("Sila isi Article dan Kod Item!");
  return;
  }
 
+ let recordObj;
  if (targetTab === 'Article Out') {
- const t1 = num(document.getElementById('cmT1').value);
- const t3 = num(document.getElementById('cmT3').value);
- const t5 = num(document.getElementById('cmT5').value);
- const t10 = num(document.getElementById('cmT10').value);
- const tr20 = num(document.getElementById('cmTr20').value);
- const tr40 = num(document.getElementById('cmTr40').value);
- const aoC20 = num(document.getElementById('cmAoC20').value);
- const aoC40 = num(document.getElementById('cmAoC40').value);
+ const t1 = posNum(document.getElementById('cmT1').value);
+ const t3 = posNum(document.getElementById('cmT3').value);
+ const t5 = posNum(document.getElementById('cmT5').value);
+ const t10 = posNum(document.getElementById('cmT10').value);
+ const tr20 = posNum(document.getElementById('cmTr20').value);
+ const tr40 = posNum(document.getElementById('cmTr40').value);
+ const aoC20 = posNum(document.getElementById('cmAoC20').value);
+ const aoC40 = posNum(document.getElementById('cmAoC40').value);
  if (!t1 && !t3 && !t5 && !t10 && !tr20 && !tr40 && !aoC20 && !aoC40) {
  showToast("Sila isi sekurang-kurangnya satu kuantiti lori atau kontena!");
  return;
  }
- const maxQ = Math.max(t1||0, t3||0, t5||0, t10||0, tr20||0, tr40||0);
- const aoObj = {
+ const maxQ = Math.max(t1 || 0, t3 || 0, t5 || 0, t10 || 0, tr20 || 0, tr40 || 0);
+ recordObj = {
+ id: editId || generateCustomRecordId('cust_ao'),
+ targetTab: 'Article Out',
+ sheet: 'MANUAL',
  article: art,
  code: code,
  size: size,
+ width: pair.w,
+ length: pair.l,
  gw: gw,
  totalWeight: (gw && maxQ) ? gw * maxQ : null,
- trucks: { t1, t3, t5, t10, tr20, tr40 },
- c20: (aoC20 && aoC20 > 0) ? aoC20 : null,
- c40: (aoC40 && aoC40 > 0) ? aoC40 : null,
- loadingTime: finalDate,
- note: packing
- };
- articleOutRecords.unshift(aoObj);
- localStorage.setItem(ARTICLE_OUT_KEY, JSON.stringify(articleOutRecords));
- closeCustomModal();
- refreshAllViews();
-
- const pushObj = {
- targetTab: 'Article Out',
- article: art,
- code: code,
- size: size,
- gw: gw,
  t1, t3, t5, t10, tr20, tr40,
+ trucks: { t1, t3, t5, t10, tr20, tr40 },
  c20: aoC20,
  c40: aoC40,
+ susunan40: '',
  packing: packing,
- update: finalDate
+ note: packing,
+ update: finalDate,
+ loadingTime: finalDate,
+ syncedToSheet: false
  };
- if (autoPush && getAppsScriptUrl()) {
- const ok = await pushRecordsToAppsScript([pushObj], true);
- showToast(ok ? 'Rekod Lori disimpan & dihantar ke tab Article Out!' : 'Rekod Lori disimpan dalam telefon.');
  } else {
- showToast('Rekod Lori disimpan dalam peranti!');
- }
- return;
- }
-
- const c20 = num(document.getElementById('cmC20').value);
- const c40 = num(document.getElementById('cmC40').value);
+ const c20 = posNum(document.getElementById('cmC20').value);
+ const c40 = posNum(document.getElementById('cmC40').value);
  const sus40 = str(document.getElementById('cmSus40').value);
-
  if (c20 === null && c40 === null) {
  showToast("Sila isi Kapasiti 20' atau 40'!");
  return;
  }
-
- const pair = parseSizePair(size);
- const editId = document.getElementById('editCustomId').value;
-
- const recordObj = {
- id: editId || ('cust_' + Date.now()),
+ recordObj = {
+ id: editId || generateCustomRecordId('cust'),
  targetTab: 'Rekod App',
  sheet: 'MANUAL',
  article: art,
@@ -5802,36 +6190,49 @@ async function saveCustomRecord() {
  update: finalDate,
  syncedToSheet: false
  };
+ }
 
  if (editId) {
  const idx = customRecords.findIndex(r => r.id === editId);
  if (idx !== -1) customRecords[idx] = recordObj;
+ else customRecords.unshift(recordObj);
  } else {
  customRecords.unshift(recordObj);
  }
 
  localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRecords));
+ rebuildArticleOutRecords();
  closeCustomModal();
  refreshAllViews();
 
  if (autoPush && getAppsScriptUrl()) {
- const ok = await pushRecordsToAppsScript([recordObj], true);
- if (ok) {
- recordObj.syncedToSheet = true;
+ const res = await pushRecordsToAppsScript([recordObj], true);
+ const confirmed = res.ok && (
+ res.ids.includes(recordObj.id) ||
+ (res.ids.length === 0 && res.count > 0 && res.skipped.length === 0)
+ );
+ if (confirmed) {
+ const targetIdx = customRecords.findIndex(r => r.id === recordObj.id);
+ if (targetIdx !== -1) {
+ customRecords[targetIdx] = { ...customRecords[targetIdx], syncedToSheet: true };
  localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRecords));
  refreshAllViews();
- showToast('Rekod disimpan & dihantar ke Google Sheets (Rekod App)!');
+ }
+ const tabLabel = targetTab === 'Article Out' ? 'Article Out' : 'Rekod App';
+ showToast(`Rekod disimpan & dihantar ke Google Sheets (${tabLabel})!`);
  } else {
- showToast('Rekod disimpan dalam telefon.');
+ const shortErr = (res.error || (res.skipped.length ? res.skipped[0].reason : 'tidak disahkan')).slice(0, 50);
+ showToast(`Disimpan lokal — gagal hantar: ${shortErr}`);
  }
  } else {
- showToast('Rekod disimpan dalam peranti!');
+ showToast(targetTab === 'Article Out' ? 'Rekod Lori disimpan dalam peranti!' : 'Rekod disimpan dalam peranti!');
  }
 }
 
 function deleteCustomRecord(id) {
  customRecords = customRecords.filter(r => r.id !== id);
  localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRecords));
+ rebuildArticleOutRecords();
  refreshAllViews();
  showToast('Rekod dipadam.');
 }
@@ -5847,7 +6248,7 @@ function closeBackupModal() {
 
 function buildBackupPayload() {
  return JSON.stringify({
- app: 'Logistics_Toolbox_V7_21',
+ app: 'Logistics_Toolbox_V7_22',
  exportedAt: new Date().toISOString(),
  customRecords: customRecords
  }, null, 2);
@@ -5863,7 +6264,7 @@ function copyJsonBackupWA() {
 
 function downloadJsonBackup() {
  const payload = buildBackupPayload();
- const dateTag = new Date().toISOString().slice(0, 10);
+ const dateTag = getMytDateISO();
  const fileName = `Logistics_Backup_${dateTag}.json`;
  const blob = new Blob([payload], { type: 'application/json' });
 
@@ -5888,11 +6289,49 @@ function processImportedJson(rawText) {
  }
  let added = 0;
  incoming.forEach(item => {
- if (!item.code && !item.article) return;
- const id = item.id || ('cust_' + Math.random().toString(36).slice(2, 9));
- const cleanItem = {
+ if (!item || (!item.code && !item.article)) return;
+ const targetTab = item.targetTab === 'Article Out' ? 'Article Out' : 'Rekod App';
+ const id = str(item.id) || generateCustomRecordId(targetTab === 'Article Out' ? 'cust_ao' : 'cust');
+ const dateClean = normalizeDateToDMY(item.update || item.loadingTime) || getMytDateDMY();
+ const tObj = item.trucks || {};
+ const cleanItem = targetTab === 'Article Out'
+ ? {
  id,
- targetTab: item.targetTab || 'Rekod App',
+ targetTab: 'Article Out',
+ sheet: 'MANUAL',
+ article: str(item.article).toUpperCase() || 'MANUAL',
+ code: str(item.code),
+ size: str(item.size),
+ width: num(item.width),
+ length: num(item.length),
+ gw: num(item.gw),
+ totalWeight: num(item.totalWeight),
+ t1: num(item.t1 ?? tObj.t1),
+ t3: num(item.t3 ?? tObj.t3),
+ t5: num(item.t5 ?? tObj.t5),
+ t10: num(item.t10 ?? tObj.t10),
+ tr20: num(item.tr20 ?? tObj.tr20),
+ tr40: num(item.tr40 ?? tObj.tr40),
+ trucks: {
+ t1: num(item.t1 ?? tObj.t1),
+ t3: num(item.t3 ?? tObj.t3),
+ t5: num(item.t5 ?? tObj.t5),
+ t10: num(item.t10 ?? tObj.t10),
+ tr20: num(item.tr20 ?? tObj.tr20),
+ tr40: num(item.tr40 ?? tObj.tr40)
+ },
+ c20: num(item.c20),
+ c40: num(item.c40),
+ susunan40: '',
+ packing: str(item.packing || item.note),
+ note: str(item.note || item.packing),
+ update: dateClean,
+ loadingTime: dateClean,
+ syncedToSheet: false
+ }
+ : {
+ id,
+ targetTab: 'Rekod App',
  sheet: 'MANUAL',
  article: str(item.article).toUpperCase() || 'MANUAL',
  code: str(item.code),
@@ -5904,9 +6343,13 @@ function processImportedJson(rawText) {
  c40: num(item.c40),
  susunan40: str(item.susunan40),
  packing: str(item.packing),
- update: str(item.update) || new Date().toLocaleDateString('en-GB')
+ update: dateClean,
+ syncedToSheet: false
  };
- const existingIdx = customRecords.findIndex(r => r.id === id || (r.code === cleanItem.code && r.size === cleanItem.size));
+ const existingIdx = customRecords.findIndex(r =>
+ r.id === id ||
+ ((r.targetTab || 'Rekod App') === cleanItem.targetTab && r.code === cleanItem.code && r.size === cleanItem.size)
+ );
  if (existingIdx !== -1) {
  customRecords[existingIdx] = cleanItem;
  } else {
@@ -5915,6 +6358,7 @@ function processImportedJson(rawText) {
  }
  });
  localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRecords));
+ rebuildArticleOutRecords();
  closeBackupModal();
  refreshAllViews();
  showToast(`Berjaya import (${added} rekod baharu)!`);
@@ -5933,19 +6377,25 @@ function importJsonFromFile(ev) {
  const file = ev.target.files[0];
  if (!file) return;
  const reader = new FileReader();
- reader.onload = (e) => processImportedJson(e.target.result);
+ reader.onload = (e) => {
+ try {
+ processImportedJson(e.target.result);
+ } finally {
+ ev.target.value = '';
+ }
+ };
  reader.readAsText(file);
 }
 
 function esc(s) {
-  if (s === null || s === undefined) return '';
-  return String(s).replace(/[&<>"']/g, c => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[c]));
+ if (s === null || s === undefined) return '';
+ return String(s).replace(/[&<>"']/g, c => ({
+ '&': '&amp;',
+ '<': '&lt;',
+ '>': '&gt;',
+ '"': '&quot;',
+ "'": '&#39;'
+ }[c]));
 }
 
 function legacyCopyExec(txt) {
@@ -6033,7 +6483,9 @@ function getSavedGeminiApiKey() {
 }
 
 function getSavedGeminiModel() {
- return (localStorage.getItem(AI_GEMINI_MODEL_STORAGE) || 'gemini-3.5-flash-lite').trim();
+ const saved = (localStorage.getItem(AI_GEMINI_MODEL_STORAGE) || '').trim();
+ const allowed = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+ return allowed.includes(saved) ? saved : 'gemini-2.5-flash-lite';
 }
 
 function updateAiKeyStatusUI() {
@@ -6058,7 +6510,7 @@ function saveAiGeminiKey() {
  const inp = document.getElementById('aiGeminiKeyInput');
  const modInp = document.getElementById('aiGeminiModelInput');
  const val = inp ? inp.value.trim() : '';
- const modVal = modInp ? modInp.value.trim() : 'gemini-3.5-flash-lite';
+ const modVal = modInp ? modInp.value.trim() : 'gemini-2.5-flash-lite';
 
  if (!val) {
  localStorage.removeItem(AI_GEMINI_KEY_STORAGE);
@@ -6083,10 +6535,11 @@ function copyLastAiDraftWa() {
 }
 
 function getCurrentAnggaranSnapshot() {
- const L = parseFloat(document.getElementById('inL').value) || 0;
- const W = parseFloat(document.getElementById('inW').value) || 0;
- const H = parseFloat(document.getElementById('inH').value) || 0;
- const gwUnit = num(document.getElementById('inGW').value);
+ const L = Math.max(0, parseFloat(document.getElementById('inL').value) || 0);
+ const W = Math.max(0, parseFloat(document.getElementById('inW').value) || 0);
+ const H = Math.max(0, parseFloat(document.getElementById('inH').value) || 0);
+ const rawGwUnit = num(document.getElementById('inGW').value);
+ const gwUnit = (rawGwUnit !== null && rawGwUnit > 0) ? rawGwUnit : null;
  const is40 = activePlanCont === '40';
  const cSpec = is40 ? { L: 12.00, W: 2.28, H: 2.59 } : { L: 6.00, W: 2.28, H: 2.28 };
  const contLabel = is40 ? "40'HC" : "20' Std";
@@ -6218,7 +6671,7 @@ function buildLocalAiReply(modeOrQuestion) {
  const w40 = document.getElementById('res40Weight') ? document.getElementById('res40Weight').textContent.trim() : '-';
  const w20 = document.getElementById('res20Weight') ? document.getElementById('res20Weight').textContent.trim() : '-';
  plainLines = [
- `*Anggaran Muatan Kontena (Logistics Toolbox V7.21)*`,
+ `*Anggaran Muatan Kontena (Logistics Toolbox V7.22)*`,
  `Dimensi: ${snap.L}m (L) x ${snap.W}m (W) x ${snap.H}m (H)`,
  `Container 40'HC: *${snap.pcs40}*${w40 !== '-' ? ' | Berat: ' + w40 : ''}`,
  `Container 20': *${snap.pcs20}*${w20 !== '-' ? ' | Berat: ' + w20 : ''}`
@@ -6235,7 +6688,7 @@ function buildLocalAiReply(modeOrQuestion) {
  const d40 = document.getElementById('gab40Detail') ? document.getElementById('gab40Detail').innerText.replace(/\n+/g, ' | ').trim() : snap.detail;
  const d20 = document.getElementById('gab20Detail') ? document.getElementById('gab20Detail').innerText.replace(/\n+/g, ' | ').trim() : '';
  plainLines = [
- `*Keperluan Kontena (Logistics Toolbox V7.21)*`,
+ `*Keperluan Kontena (Logistics Toolbox V7.22)*`,
  ...(itemLines.length ? itemLines : ['• Tiada item dipilih']),
  `40'HC: *${snap.c40}* (${d40})`,
  `20' Std: *${snap.c20}*${d20 ? ' (' + d20 + ')' : ''}`
@@ -6264,7 +6717,7 @@ function buildLocalAiReply(modeOrQuestion) {
  plainLines = lastLoriRecText.split('\n');
  } else {
  plainLines = [
- `*Cadangan Lori (Logistics Toolbox V7.21)*`,
+ `*Cadangan Lori (Logistics Toolbox V7.22)*`,
  `Article: ${snap.art || 'Semua Article'}`,
  ...(snap.size ? [`Saiz: ${snap.size}`] : []),
  ...(snap.qty ? [`Kuantiti: ${snap.qty} unit`] : []),
@@ -6276,7 +6729,7 @@ function buildLocalAiReply(modeOrQuestion) {
  ? renderedKombinasiSlice.slice(0, 5)
  : logKombinasiRecords.filter(r => !r.isMasterRule).slice(0, 5);
  plainLines = [
- `*Rujukan Log Kombinasi (Logistics Toolbox V7.21)*`,
+ `*Rujukan Log Kombinasi (Logistics Toolbox V7.22)*`,
  ...(listToUse.length
  ? listToUse.map(r => `• ${r.kod} (${r.saiz || '-'} | ${r.kenderaan || '-'}): ${r.kombinasi}${r.jumlahRoll ? ' [' + r.jumlahRoll + ' roll]' : ''}`)
  : ['• Tiada rekod kombinasi ditemui'])
@@ -6286,7 +6739,7 @@ function buildLocalAiReply(modeOrQuestion) {
  ? renderedCatalogSlice.slice(0, 5)
  : [];
  plainLines = [
- `*Rujukan Katalog (Logistics Toolbox V7.21)*`,
+ `*Rujukan Katalog (Logistics Toolbox V7.22)*`,
  ...(catList.length
  ? catList.map(r => `• ${r.code || r.article} (${r.size || '-'}): 20'=${r.c20 ?? '-'} | 40'HC=${r.c40 ?? '-'}`)
  : ['• Sila cari item pada tab Katalog untuk menjana ringkasan.'])
@@ -6301,11 +6754,17 @@ function buildLocalAiReply(modeOrQuestion) {
  if (snap.activeTab === 'anggaran') {
  if (q === 'overweight' || q.includes('berat')) {
  if (!snap.gwUnit) return `Sila isi Anggaran GW / Unit di ruangan input.`;
- const over = snap.estTotalKg > CONTAINER_WEIGHT_LIMIT_KG;
- const diff = Math.abs(CONTAINER_WEIGHT_LIMIT_KG - snap.estTotalKg);
- return over
- ? `&#x26A0; Melebihi Had: ${snap.activePcs} x ${snap.gwUnit}kg = <strong>${snap.estTotalKg.toLocaleString()} kg</strong> (Lebih ${diff.toLocaleString()} kg daripada had 25,000kg).`
- : `&#x2705; Selamat: ${snap.activePcs} x ${snap.gwUnit}kg = <strong>${snap.estTotalKg.toLocaleString()} kg</strong>.`;
+ const p40 = num(snap.pcs40) || 0;
+ const p20 = num(snap.pcs20) || 0;
+ const kg40 = p40 * snap.gwUnit;
+ const kg20 = p20 * snap.gwUnit;
+ const line40 = kg40 > CONTAINER_WEIGHT_LIMIT_KG
+ ? `&#x26A0; <strong>40'HC:</strong> ${p40} &times; ${snap.gwUnit}kg = <strong>${kg40.toLocaleString()} kg</strong> (Lebih ${(kg40 - CONTAINER_WEIGHT_LIMIT_KG).toLocaleString()} kg)`
+ : `&#x2705; <strong>40'HC:</strong> ${p40} &times; ${snap.gwUnit}kg = <strong>${kg40.toLocaleString()} kg</strong> (Selamat)`;
+ const line20 = kg20 > CONTAINER_WEIGHT_LIMIT_KG
+ ? `&#x26A0; <strong>20' Std:</strong> ${p20} &times; ${snap.gwUnit}kg = <strong>${kg20.toLocaleString()} kg</strong> (Lebih ${(kg20 - CONTAINER_WEIGHT_LIMIT_KG).toLocaleString()} kg)`
+ : `&#x2705; <strong>20' Std:</strong> ${p20} &times; ${snap.gwUnit}kg = <strong>${kg20.toLocaleString()} kg</strong> (Selamat)`;
+ return `${line40}<br>${line20}`;
  }
  return `Baki ruang: Panjang <strong>${snap.remL}</strong>, Lebar <strong>${snap.remW}</strong>, Tinggi <strong>${snap.remH}</strong>. Piawaian saiz asas roll: KE (4m), ENM (4.5m), PET (5m), Pallet (1.1m &times; 1.1m).`;
  } else if (snap.activeTab === 'gabungan' || snap.activeTab === 'campuran') {
@@ -6313,7 +6772,7 @@ function buildLocalAiReply(modeOrQuestion) {
  } else if (snap.activeTab === 'lori') {
  return `<strong>Maklumat Lori:</strong> Cadangan lori berdasarkan sheet Article Out untuk ${snap.art || 'item ini'} ialah ${snap.rec || 'tidak dinyatakan'}. Semak semula panjang lori berbanding barang.`;
  } else {
- return `<strong>Gudang Pintar V7.21:</strong> Anda boleh tanya tentang rekod dalam <em>Log Kombinasi</em> (cth: PET10050M, PET60050, TS20), kiraan pallet PVD (22 roll/pallet, tinggi 2.2m, max 20 pallet di Lori 40'), atau saiz asas roll (KE 4m, ENM 4.5m, PET 5m).`;
+ return `<strong>Gudang Pintar V7.22:</strong> Anda boleh tanya tentang rekod dalam <em>Log Kombinasi</em> (cth: PET10050M, PET60050, TS20), kiraan pallet PVD (22 roll/pallet, tinggi 2.2m, max 20 pallet di Lori 40'), atau saiz asas roll (KE 4m, ENM 4.5m, PET 5m).`;
  }
 }
 
@@ -6527,7 +6986,7 @@ async function callGeminiQuickAsk(promptText) {
  let errDetails = '';
  try { const errData = await resp.json(); errDetails = errData.error ? errData.error.message : JSON.stringify(errData); } catch (e) {}
  if (resp.status === 404) {
- throw new Error(`Ralat 404: Model <strong>${esc(modelName)}</strong> tidak dijumpai. <br><em style="color:#b91c1c;">(Mesej API: ${esc(errDetails)})</em><br>Pastikan anda pilih model terkini <strong>gemini-3.5-flash-lite</strong>.`);
+ throw new Error(`Ralat 404: Model <strong>${esc(modelName)}</strong> tidak dijumpai. <br><em style="color:#b91c1c;">(Mesej API: ${esc(errDetails)})</em><br>Pastikan anda pilih model terkini <strong>gemini-2.5-flash-lite</strong>.`);
  } else if (resp.status === 400) {
  throw new Error(`Ralat 400: API Key tidak sah atau sambungan gagal. <br><em style="color:#b91c1c;">(Mesej API: ${esc(errDetails)})</em>`);
  } else {
@@ -6603,34 +7062,39 @@ async function submitAiQuickQuestion() {
  appendAiChatBubble('bot', buildLocalAiReply(q));
 }
 function registerPwaWorker() {
-  if (!('serviceWorker' in navigator)) return;
+ if (!('serviceWorker' in navigator)) return;
 
-  let hadController = Boolean(navigator.serviceWorker.controller);
-  let isRefreshing = false;
+ let hadController = Boolean(navigator.serviceWorker.controller);
+ let isRefreshing = false;
 
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController) {
-      hadController = true;
-      return;
-    }
-    if (isRefreshing) return;
-    isRefreshing = true;
-    showToast('Versi baharu dikesan — memuat semula aplikasi...');
-    setTimeout(() => window.location.reload(), 600);
-  });
+ navigator.serviceWorker.addEventListener('controllerchange', () => {
+ if (!hadController) {
+ hadController = true;
+ return;
+ }
+ if (isRefreshing) return;
+ const modalOpen = Boolean(document.querySelector('.modal-bg.open, .ai-drawer-backdrop.open'));
+ if (modalOpen) {
+ showToast('Versi baharu sedia — muat semula selepas selesai simpan.');
+ return;
+ }
+ isRefreshing = true;
+ showToast('Versi baharu dikesan — memuat semula aplikasi...');
+ setTimeout(() => window.location.reload(), 600);
+ });
 
-  window.addEventListener('load', async () => {
-    try {
-      const reg = await navigator.serviceWorker.register('./sw.js', {
-        updateViaCache: 'none'
-      });
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          reg.update().catch(() => {});
-        }
-      });
-    } catch (e) {}
-  });
+ window.addEventListener('load', async () => {
+ try {
+ const reg = await navigator.serviceWorker.register('./sw.js', {
+ updateViaCache: 'none'
+ });
+ document.addEventListener('visibilitychange', () => {
+ if (document.visibilityState === 'visible') {
+ reg.update().catch(() => {});
+ }
+ });
+ } catch (e) {}
+ });
 }
 
 registerPwaWorker();
@@ -6642,100 +7106,100 @@ window.addEventListener('DOMContentLoaded', () => {
 
 <!-- V7.1 POP-UP MODAL PANDUAN TAB SANTAI -->
 <div
-  id="tabGuideModal"
-  class="lt-modal-backdrop"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="tabGuideTitle"
-  hidden
+ id="tabGuideModal"
+ class="lt-modal-backdrop"
+ role="dialog"
+ aria-modal="true"
+ aria-labelledby="tabGuideTitle"
+ hidden
 >
-  <div class="lt-modal-box">
-    <div class="lt-modal-header">
-      <div>
-        <h2 id="tabGuideTitle" class="lt-modal-title">&#x1F4D8; Panduan Tab Santai</h2>
-        <p class="lt-modal-sub">Logistics Toolbox V7.21 &bull; Logistics Senawang</p>
-      </div>
-      <button
-        type="button"
-        id="closeTabGuideBtn"
-        class="lt-close-btn"
-        aria-label="Tutup pop-up"
-      >
-        &times;
-      </button>
-    </div>
+ <div class="lt-modal-box">
+ <div class="lt-modal-header">
+ <div>
+ <h2 id="tabGuideTitle" class="lt-modal-title">&#x1F4D8; Panduan Tab Santai</h2>
+ <p class="lt-modal-sub">Logistics Toolbox V7.22 &bull; Logistics Senawang</p>
+ </div>
+ <button
+ type="button"
+ id="closeTabGuideBtn"
+ class="lt-close-btn"
+ aria-label="Tutup pop-up"
+ >
+ &times;
+ </button>
+ </div>
 
-    <div class="lt-modal-body">
-      <ul class="lt-guide-list">
-        <li>
-          <span class="lt-badge">&#x1F4E6; Kontena</span>
-          <span>Nak kira keperluan jumlah kontena (40'HC atau 20') untuk satu atau beberapa barang sekaligus? Masuk sini, taip saja carian pantas dan masukkan kuantiti.</span>
-        </li>
-        <li>
-          <span class="lt-badge">&#x1F4D0; Anggaran</span>
-          <span>Ini tab utama—masukkan saiz barang, berat anggaran, atau kira roll, terus nampak muat tak dalam kontena <strong>40'HC</strong> dan <strong>20'</strong>, lepas tu boleh terus tekan <strong>Salin WA</strong>.</span>
-        </li>
-        <li>
-          <span class="lt-badge">&#x1F9E9; Campuran</span>
-          <span>Kalau barang banyak jenis atau saiz campur-campur, guna tab ni untuk semak dan susun ruang muatan supaya tak lari kiraan.</span>
-        </li>
-        <li>
-          <span class="lt-badge">&#x1F69B; Carian Lori</span>
-          <span>Tak pakai kontena penuh? Kat sini boleh cari saiz lori yang ngam dengan muatan nak jalan.</span>
-        </li>
-        <li>
-          <span class="lt-badge">&#x1F5C2; Kombinasi</span>
-          <span>Nak tengok balik rekod atau log kombinasi muatan yang pernah dibuat? Semak saja di tab ni.</span>
-        </li>
-        <li>
-          <span class="lt-badge">&#x1F4CB; Katalog</span>
-          <span>Tempat rujuk senarai penuh rekod barang (siap tarikh dan info data yang diselaraskan) bila nak cari item tertentu dengan cepat.</span>
-        </li>
-      </ul>
-    </div>
+ <div class="lt-modal-body">
+ <ul class="lt-guide-list">
+ <li>
+ <span class="lt-badge">&#x1F4E6; Kontena</span>
+ <span>Nak kira keperluan jumlah kontena (40'HC atau 20') untuk satu atau beberapa barang sekaligus? Masuk sini, taip saja carian pantas dan masukkan kuantiti.</span>
+ </li>
+ <li>
+ <span class="lt-badge">&#x1F4D0; Anggaran</span>
+ <span>Ini tab utama—masukkan saiz barang, berat anggaran, atau kira roll, terus nampak muat tak dalam kontena <strong>40'HC</strong> dan <strong>20'</strong>, lepas tu boleh terus tekan <strong>Salin WA</strong>.</span>
+ </li>
+ <li>
+ <span class="lt-badge">&#x1F9E9; Campuran</span>
+ <span>Kalau barang banyak jenis atau saiz campur-campur, guna tab ni untuk semak dan susun ruang muatan supaya tak lari kiraan.</span>
+ </li>
+ <li>
+ <span class="lt-badge">&#x1F69B; Carian Lori</span>
+ <span>Tak pakai kontena penuh? Kat sini boleh cari saiz lori yang ngam dengan muatan nak jalan.</span>
+ </li>
+ <li>
+ <span class="lt-badge">&#x1F5C2; Kombinasi</span>
+ <span>Nak tengok balik rekod atau log kombinasi muatan yang pernah dibuat? Semak saja di tab ni.</span>
+ </li>
+ <li>
+ <span class="lt-badge">&#x1F4CB; Katalog</span>
+ <span>Tempat rujuk senarai penuh rekod barang (siap tarikh dan info data yang diselaraskan) bila nak cari item tertentu dengan cepat.</span>
+ </li>
+ </ul>
+ </div>
 
-    <div class="lt-modal-footer">
-      <button type="button" id="okTabGuideBtn" class="lt-ok-btn">Faham, Terbaik</button>
-    </div>
-  </div>
+ <div class="lt-modal-footer">
+ <button type="button" id="okTabGuideBtn" class="lt-ok-btn">Faham, Terbaik</button>
+ </div>
+ </div>
 </div>
 
 <script>
 (function () {
-  const openBtn = document.getElementById("openTabGuideBtn");
-  const closeBtn = document.getElementById("closeTabGuideBtn");
-  const okBtn = document.getElementById("okTabGuideBtn");
-  const modal = document.getElementById("tabGuideModal");
+ const openBtn = document.getElementById("openTabGuideBtn");
+ const closeBtn = document.getElementById("closeTabGuideBtn");
+ const okBtn = document.getElementById("okTabGuideBtn");
+ const modal = document.getElementById("tabGuideModal");
 
-  if (!openBtn || !closeBtn || !okBtn || !modal) return;
+ if (!openBtn || !closeBtn || !okBtn || !modal) return;
 
-  function openModal() {
-    modal.hidden = false;
-    document.body.style.overflow = "hidden";
-    okBtn.focus();
-  }
+ function openModal() {
+ modal.hidden = false;
+ document.body.style.overflow = "hidden";
+ okBtn.focus();
+ }
 
-  function closeModal() {
-    modal.hidden = true;
-    document.body.style.overflow = "";
-    openBtn.focus();
-  }
+ function closeModal() {
+ modal.hidden = true;
+ document.body.style.overflow = "";
+ openBtn.focus();
+ }
 
-  openBtn.addEventListener("click", openModal);
-  closeBtn.addEventListener("click", closeModal);
-  okBtn.addEventListener("click", closeModal);
+ openBtn.addEventListener("click", openModal);
+ closeBtn.addEventListener("click", closeModal);
+ okBtn.addEventListener("click", closeModal);
 
-  modal.addEventListener("click", function (e) {
-    if (e.target === modal) {
-      closeModal();
-    }
-  });
+ modal.addEventListener("click", function (e) {
+ if (e.target === modal) {
+ closeModal();
+ }
+ });
 
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !modal.hidden) {
-      closeModal();
-    }
-  });
+ document.addEventListener("keydown", function (e) {
+ if (e.key === "Escape" && !modal.hidden) {
+ closeModal();
+ }
+ });
 })();
 </script>
 
