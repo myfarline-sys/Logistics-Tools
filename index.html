@@ -1928,6 +1928,17 @@ body {
  <input type="url" id="appsScriptUrlInput" class="form-input" placeholder="https://script.google.com/macros/s/.../exec">
  </div>
 
+ <div class="form-grid-2" style="background:#f0f9ff;border:1px solid #7dd3fc;border-radius:10px;padding:8px 8px 2px;margin-bottom:9px;">
+ <div class="form-group">
+ <label style="color:#0369a1;">Nama Staf (Hantar Data):</label>
+ <input type="text" id="apiStaffName" class="form-input" placeholder="cth: FAZLEEN" autocomplete="username">
+ </div>
+ <div class="form-group">
+ <label style="color:#0369a1;">Kod Staf:</label>
+ <input type="password" id="apiStaffCode" class="form-input" placeholder="Kod rahsia" autocomplete="current-password">
+ </div>
+ </div>
+
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;">
  <button type="button" class="btn-primary-action" onclick="saveAppsScriptUrl()">&#x1F4BE; Simpan &amp; Test Sync</button>
  <button type="button" class="btn-secondary-action" onclick="pushManualRecordsToSheet()">&#x2B06; Hantar Semua Rekod ke Sheet</button>
@@ -1946,7 +1957,14 @@ body {
  <textarea id="appsScriptCodeArea" class="code-snippet-box" readonly onclick="this.select()">const GET_CACHE_KEY = 'logpc_sheets_v1';
 const GET_CACHE_TTL_SEC = 30;
 const MAX_CACHE_BYTES = 95000;
-const APP_TIMEZONE = 'Asia/Kuala_Lumpur';
+
+const ALLOWED_ORIGINS_PROP = 'ALLOWED_ORIGINS';
+const CODE_HASH_SALT_PROP = 'CODE_HASH_SALT';
+const USERS_SHEET_NAME = 'Users';
+const AUDIT_SHEET_NAME = 'Audit_Log';
+
+const MAX_FAIL_ATTEMPTS = 5;
+const LOCKOUT_SEC = 60;
 
 function jsonResponse(obj) {
   return ContentService
@@ -1954,25 +1972,32 @@ function jsonResponse(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function getExpectedApiToken() {
-  try {
-    const prop = PropertiesService.getScriptProperties().getProperty('API_TOKEN');
-    if (prop &amp;&amp; String(prop).trim()) return String(prop).trim();
-  } catch (ignore) {}
-  return '';
-}
+function isOriginAllowed(e, payload) {
+  const rawAllowed = PropertiesService.getScriptProperties().getProperty(ALLOWED_ORIGINS_PROP);
+  if (!rawAllowed || !String(rawAllowed).trim()) return true;
 
-function isAuthorizedRequest(e, payload) {
-  const expected = getExpectedApiToken();
-  if (!expected) return true;
-  const fromBody = (payload &amp;&amp; payload.token !== undefined &amp;&amp; payload.token !== null) ? String(payload.token).trim() : '';
-  const fromQuery = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.token) ? String(e.parameter.token).trim() : '';
-  return (fromBody || fromQuery) === expected;
+  const allowed = String(rawAllowed)
+    .split(',')
+    .map(function(s) { return s.trim().toLowerCase().replace(/\/+$/, ''); })
+    .filter(Boolean);
+
+  const fromBody = (payload &amp;&amp; payload.origin) ? String(payload.origin) : '';
+  const fromQuery = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.origin) ? String(e.parameter.origin) : '';
+  const origin = (fromBody || fromQuery).trim().toLowerCase().replace(/\/+$/, '');
+
+  if (!origin) return false;
+  return allowed.indexOf(origin) !== -1;
 }
 
 function isIgnoredSheetName(name) {
   const s = String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
-  return s.indexOf('est calculator') !== -1 || s.indexOf('calculator') !== -1 || s.indexOf('est ') === 0;
+  return (
+    s === 'users' ||
+    s === 'audit_log' ||
+    s.indexOf('est calculator') !== -1 ||
+    s.indexOf('calculator') !== -1 ||
+    s.indexOf('est ') === 0
+  );
 }
 
 function trimEmptyTrailingRows(rows) {
@@ -1987,40 +2012,172 @@ function trimEmptyTrailingRows(rows) {
 }
 
 function clearGetCache() {
-  try { CacheService.getScriptCache().remove(GET_CACHE_KEY); } catch (ignore) {}
+  try {
+    CacheService.getScriptCache().remove(GET_CACHE_KEY);
+  } catch (ignore) {}
+}
+
+function isSha256Hex(val) {
+  return /^[a-f0-9]{64}$/i.test(String(val || '').trim());
+}
+
+function hashStaffCode(code) {
+  const salt = PropertiesService.getScriptProperties().getProperty(CODE_HASH_SALT_PROP) || 'logpc_solmax_salt_v1';
+  const raw = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256,
+    String(code || '').trim() + ':' + salt,
+    Utilities.Charset.UTF_8
+  );
+  return raw.map(function(b) {
+    return ('0' + (b &amp; 0xFF).toString(16)).slice(-2);
+  }).join('');
+}
+
+function setupUsersSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = findSheetByNameInsensitive(ss, USERS_SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(USERS_SHEET_NAME);
+    sh.appendRow(['Nama', 'Code', 'Status']);
+    sh.getRange('B:B').setNumberFormat('@');
+    sh.appendRow(['FAZLEEN', '1234', 'AKTIF']);
+  }
+}
+
+function tukarSemuaKodKeHash() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = findSheetByNameInsensitive(ss, USERS_SHEET_NAME);
+  if (!sh || sh.getLastRow() &lt; 2) return;
+  const range = sh.getRange(2, 2, sh.getLastRow() - 1, 1);
+  const vals = range.getDisplayValues();
+  range.setNumberFormat('@');
+  for (let i = 0; i &lt; vals.length; i++) {
+    const rawCode = String(vals[i][0] || '').trim();
+    if (rawCode &amp;&amp; !isSha256Hex(rawCode)) {
+      sh.getRange(i + 2, 2).setValue(hashStaffCode(rawCode));
+    }
+  }
+}
+
+function verifyStaffCredentials(ss, inputName, inputCode) {
+  const nama = String(inputName || '').trim().toUpperCase();
+  const code = String(inputCode || '').trim();
+
+  if (!nama || !code) {
+    return { ok: false, authError: true, error: 'Nama Staf dan Kod Staf wajib diisi.' };
+  }
+
+  const cache = CacheService.getScriptCache();
+  const safeKey = nama.replace(/[^A-Z0-9]/g, '_').slice(0, 40) || 'ANON';
+  const lockKey = 'logpc_lock_' + safeKey;
+  const failKey = 'logpc_fail_' + safeKey;
+
+  if (cache.get(lockKey)) {
+    return { ok: false, authError: true, error: 'Terlalu banyak percubaan gagal untuk nama ini. Cuba semula dalam 60 saat.' };
+  }
+
+  const userSh = findSheetByNameInsensitive(ss, USERS_SHEET_NAME);
+  if (!userSh || userSh.getLastRow() &lt; 2) {
+    return { ok: false, authError: true, error: "Konfigurasi tidak lengkap: Tab 'Users' belum mempunyai senarai staf." };
+  }
+
+  const lastRow = userSh.getLastRow();
+  const lastCol = Math.max(3, userSh.getLastColumn());
+  const rows = userSh.getRange(2, 1, lastRow - 1, lastCol).getDisplayValues();
+
+  let matchedStatus = '';
+  let isValid = false;
+
+  for (let i = 0; i &lt; rows.length; i++) {
+    const dbNama = String(rows[i][0] || '').trim().toUpperCase();
+    const dbCode = String(rows[i][1] || '').trim();
+    const dbStatus = String(rows[i][2] || 'AKTIF').trim().toUpperCase();
+
+    if (dbNama &amp;&amp; dbNama === nama) {
+      matchedStatus = dbStatus;
+      if (dbStatus !== 'AKTIF') {
+        return { ok: false, authError: true, error: 'Akaun staf ini tidak aktif atau disekat.' };
+      }
+      if (dbCode) {
+        isValid = isSha256Hex(dbCode)
+          ? (hashStaffCode(code).toLowerCase() === dbCode.toLowerCase())
+          : (code === dbCode);
+      }
+      break;
+    }
+  }
+
+  if (!isValid) {
+    const fails = (Number(cache.get(failKey)) || 0) + 1;
+    if (fails &gt;= MAX_FAIL_ATTEMPTS) {
+      cache.put(lockKey, '1', LOCKOUT_SEC);
+      cache.remove(failKey);
+    } else {
+      cache.put(failKey, String(fails), 120);
+    }
+    return { ok: false, authError: true, error: 'Nama Staf atau Kod Staf tidak sah.' };
+  }
+
+  cache.remove(failKey);
+  return { ok: true, actor: nama, status: matchedStatus };
+}
+
+function appendAuditLog(ss, dateVal, timeStr, recId, tabName, article, code, actor, appSource) {
+  try {
+    let auditSh = findSheetByNameInsensitive(ss, AUDIT_SHEET_NAME);
+    if (!auditSh) {
+      auditSh = ss.insertSheet(AUDIT_SHEET_NAME);
+      auditSh.appendRow(['Tarikh', 'Masa', 'Record_ID', 'Tab', 'Article', 'Item Code', 'Staf', 'App']);
+    }
+    auditSh.appendRow([dateVal, timeStr, recId, tabName, article, code, actor, appSource || '']);
+  } catch (ignore) {}
 }
 
 function doGet(e) {
   try {
-    if (!isAuthorizedRequest(e, null)) {
-      return jsonResponse({ ok: false, error: 'Akses ditolak: Token API tidak sah atau tiada.' });
+    if (!isOriginAllowed(e, null)) {
+      return jsonResponse({ ok: false, error: 'Akses ditolak: Origin tidak dibenarkan.' });
     }
+
     const force = Boolean(e &amp;&amp; e.parameter &amp;&amp; (e.parameter.force === '1' || e.parameter.force === 'true'));
     if (!force) {
       try {
         const cached = CacheService.getScriptCache().get(GET_CACHE_KEY);
-        if (cached) return ContentService.createTextOutput(cached).setMimeType(ContentService.MimeType.JSON);
+        if (cached) {
+          return ContentService
+            .createTextOutput(cached)
+            .setMimeType(ContentService.MimeType.JSON);
+        }
       } catch (ignore) {}
     }
+
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheetsMap = {};
+
     ss.getSheets().forEach(function(sh) {
       const name = sh.getName();
       if (isIgnoredSheetName(name)) return;
       const lastRow = sh.getLastRow();
       const lastCol = sh.getLastColumn();
       if (lastRow &gt; 0 &amp;&amp; lastCol &gt; 0) {
-        sheetsMap[name] = trimEmptyTrailingRows(sh.getRange(1, 1, lastRow, lastCol).getDisplayValues());
+        const vals = sh.getRange(1, 1, lastRow, lastCol).getDisplayValues();
+        sheetsMap[name] = trimEmptyTrailingRows(vals);
       } else {
         sheetsMap[name] = [];
       }
     });
+
     const outStr = JSON.stringify({ ok: true, sheets: sheetsMap });
     const byteLen = Utilities.newBlob(outStr).getBytes().length;
     if (byteLen &lt; MAX_CACHE_BYTES) {
-      try { CacheService.getScriptCache().put(GET_CACHE_KEY, outStr, GET_CACHE_TTL_SEC); } catch (ignore) {}
+      try {
+        CacheService.getScriptCache().put(GET_CACHE_KEY, outStr, GET_CACHE_TTL_SEC);
+      } catch (ignore) {}
     }
-    return ContentService.createTextOutput(outStr).setMimeType(ContentService.MimeType.JSON);
+
+    return ContentService
+      .createTextOutput(outStr)
+      .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return jsonResponse({ ok: false, error: err.message });
   }
@@ -2039,37 +2196,25 @@ function pickTruckVal(flatVal, nestedVal) {
 }
 
 function cleanKey(parts) {
-  return parts.map(function(p) { return String(p || '').trim().toLowerCase().replace(/\s+/g, ''); }).join('|');
+  return parts.map(function(p) {
+    return String(p || '').trim().toLowerCase().replace(/\s+/g, '');
+  }).join('|');
 }
-
-function isValidCalendarDate(y, m, d) {
-  if (y &lt; 1900 || y &gt; 2100 || m &lt; 1 || m &gt; 12 || d &lt; 1 || d &gt; 31) return false;
-  const dt = new Date(y, m - 1, d);
-  return dt.getFullYear() === y &amp;&amp; dt.getMonth() === (m - 1) &amp;&amp; dt.getDate() === d;
-}
-
-function pad2(n) { return ('0' + n).slice(-2); }
 
 function normalizeDateText(val, fallbackDate) {
   const s = String(val || '').trim();
   if (!s) return fallbackDate || '';
-  if (/^\d{4}-\d{1,2}-\d{1,2}T.+$/.test(s)) {
-    const parsedIso = new Date(s);
-    if (!isNaN(parsedIso.getTime())) return Utilities.formatDate(parsedIso, APP_TIMEZONE, 'dd/MM/yyyy');
-  }
-  const iso = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+
+  const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:T.*)?$/);
   if (iso) {
-    const y = parseInt(iso[1], 10), m = parseInt(iso[2], 10), d = parseInt(iso[3], 10);
-    return isValidCalendarDate(y, m, d) ? (pad2(d) + '/' + pad2(m) + '/' + y) : (fallbackDate || s);
+    return ('0' + iso[3]).slice(-2) + '/' + ('0' + iso[2]).slice(-2) + '/' + iso[1];
   }
-  const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+
+  const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
   if (dmy) {
-    let a = parseInt(dmy[1], 10), b = parseInt(dmy[2], 10), y = parseInt(dmy[3], 10);
-    if (y &lt; 100) y += 2000;
-    if (isValidCalendarDate(y, b, a)) return pad2(a) + '/' + pad2(b) + '/' + y;
-    if (b &gt; 12 &amp;&amp; a &lt;= 12 &amp;&amp; isValidCalendarDate(y, a, b)) return pad2(b) + '/' + pad2(a) + '/' + y;
-    return fallbackDate || s;
+    return ('0' + dmy[1]).slice(-2) + '/' + ('0' + dmy[2]).slice(-2) + '/' + dmy[3];
   }
+
   return s;
 }
 
@@ -2080,7 +2225,9 @@ function findSheetByNameInsensitive(ss, targetName) {
   if (!want) return null;
   const sheets = ss.getSheets();
   for (let i = 0; i &lt; sheets.length; i++) {
-    if (sheets[i].getName().trim().toLowerCase() === want) return sheets[i];
+    if (sheets[i].getName().trim().toLowerCase() === want) {
+      return sheets[i];
+    }
   }
   return null;
 }
@@ -2094,25 +2241,50 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(15000);
+
     const raw = (e &amp;&amp; e.postData &amp;&amp; e.postData.contents) ? e.postData.contents : '{}';
     const payload = JSON.parse(raw);
-    if (!isAuthorizedRequest(e, payload)) {
-      return jsonResponse({ ok: false, error: 'Akses ditolak: Token API tidak sah atau tiada.' });
+
+    if (!isOriginAllowed(e, payload)) {
+      return jsonResponse({ ok: false, error: 'Akses ditolak: Origin tidak dibenarkan.' });
     }
-    const records = Array.isArray(payload.records) ? payload.records : (payload.record ? [payload.record] : []);
-    if (!records.length) return jsonResponse({ ok: false, error: 'Tiada rekod diterima dalam permintaan.' });
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const todayDate = Utilities.formatDate(new Date(), APP_TIMEZONE, 'dd/MM/yyyy');
+    const staffName = payload.staffName || payload.nama || payload.editor || payload.name || '';
+    const staffCode = payload.staffCode || payload.code || payload.pin || '';
+    const appSource = String(payload.appSource || 'WEB').trim().toUpperCase().slice(0, 20);
+
+    const auth = verifyStaffCredentials(ss, staffName, staffCode);
+    if (!auth.ok) {
+      return jsonResponse({ ok: false, authError: true, error: auth.error });
+    }
+
+    const records = Array.isArray(payload.records)
+      ? payload.records
+      : (payload.record ? [payload.record] : []);
+
+    if (!records.length) {
+      return jsonResponse({ ok: false, error: 'Tiada rekod diterima dalam permintaan.' });
+    }
+
+    const tz = Session.getScriptTimeZone() || 'Asia/Kuala_Lumpur';
+    const now = new Date();
+    const todayDate = Utilities.formatDate(now, tz, 'dd/MM/yyyy');
+    const timeStr = Utilities.formatDate(now, tz, 'HH:mm:ss');
     let savedCount = 0;
-    const savedIds = [], skipped = [], sheetCache = {};
+    const savedIds = [];
+    const skipped = [];
+    const sheetCache = {};
 
     function getSheetIndex(sh, isAO) {
       const cacheKey = sh.getName() + '::' + (isAO ? 'AO' : 'APP');
       if (sheetCache[cacheKey]) return sheetCache[cacheKey];
+
       const minCols = isAO ? 16 : 10;
       const lastRow = sh.getLastRow();
-      const byId = {}, bySig = {};
+      const byId = {};
+      const bySig = {};
+
       if (lastRow &gt; 1) {
         const numCols = Math.max(sh.getLastColumn(), minCols);
         const existing = sh.getRange(2, 1, lastRow - 1, numCols).getDisplayValues();
@@ -2121,7 +2293,10 @@ function doPost(e) {
           if (isAO) {
             const exId = String(existing[i][15] || '').trim();
             const exDate = normalizeDateText(existing[i][0], '');
-            const exSig = cleanKey([exDate, existing[i][1], existing[i][2], existing[i][3], existing[i][6], existing[i][7], existing[i][8], existing[i][9], existing[i][10], existing[i][11]]);
+            const exSig = cleanKey([
+              exDate, existing[i][1], existing[i][2], existing[i][3],
+              existing[i][6], existing[i][7], existing[i][8], existing[i][9], existing[i][10], existing[i][11]
+            ]);
             if (exId &amp;&amp; !byId[exId]) byId[exId] = rowNum;
             if (exSig &amp;&amp; !bySig[exSig]) bySig[exSig] = rowNum;
           } else {
@@ -2132,6 +2307,7 @@ function doPost(e) {
           }
         }
       }
+
       const idx = { lastRow: lastRow, byId: byId, bySig: bySig };
       sheetCache[cacheKey] = idx;
       return idx;
@@ -2141,34 +2317,70 @@ function doPost(e) {
       if (!rec) return;
       const rawTab = (rec.targetTab || rec.sheet || 'Rekod App').toString().trim();
       const isAO = rawTab.toLowerCase().indexOf('article out') !== -1;
-      let sh = isAO
-        ? (findSheetByNameInsensitive(ss, 'Article Out') || ss.insertSheet('Article Out'))
-        : (findSheetByNameInsensitive(ss, rawTab) || findSheetByNameInsensitive(ss, 'Rekod App') || ss.insertSheet('Rekod App'));
-      if (!sh) { skipped.push({ index: recIdx, reason: 'Helaian sasaran tidak ditemui: ' + rawTab }); return; }
+
+      const targetSheetName = isAO ? 'Article Out' : 'Rekod App';
+      const sh = findSheetByNameInsensitive(ss, targetSheetName) || ss.insertSheet(targetSheetName);
+
+      if (!sh) {
+        skipped.push({ index: recIdx, reason: 'Helaian sasaran tidak ditemui: ' + rawTab });
+        return;
+      }
 
       const dateVal = normalizeDateText(rec.update, todayDate);
       const article = (rec.article || '').toString().trim();
       const code = (rec.code || '').toString().trim();
       const size = (rec.size || '').toString().trim();
       const gw = toNumOrBlank(rec.gw);
-      const note = (rec.note !== undefined &amp;&amp; rec.note !== null &amp;&amp; String(rec.note).trim() !== '') ? String(rec.note).trim() : (rec.packing || '').toString().trim();
+      const note = (rec.note !== undefined &amp;&amp; rec.note !== null &amp;&amp; String(rec.note).trim() !== '')
+        ? String(rec.note).trim()
+        : (rec.packing || '').toString().trim();
       const recId = (rec.id || '').toString().trim();
-      if (!article &amp;&amp; !code) { skipped.push({ index: recIdx, reason: 'Article dan Item Code kosong' }); return; }
+
+      if (!article &amp;&amp; !code) {
+        skipped.push({ index: recIdx, reason: 'Article dan Item Code kosong' });
+        return;
+      }
 
       if (isAO) {
         if (sh.getLastRow() === 0) {
-          sh.appendRow(['Loading Time', 'Article', 'Item Code', 'Size', 'GW (kg)', 'Total Weight (kg)', 'Lori 1 Tan', 'Lori 3 Tan', 'Lori 5 Tan', 'Lori 10 Tan', "Lori 30' / Treler 20'", "Treler 40'", 'Note', "Kontena 20'", "Kontena 40'HC", 'Record_ID']);
+          sh.appendRow([
+            'Loading Time', 'Article', 'Item Code', 'Size', 'GW (kg)', 'Total Weight (kg)',
+            '1T', '3T', '5T', '10T', "30'", "40'", 'Nota', "Kontena 20'", "Kontena 40'HC", 'Record_ID'
+          ]);
         }
+
         const t = rec.trucks || {};
-        const t1 = pickTruckVal(rec.t1, t.t1), t3 = pickTruckVal(rec.t3, t.t3), t5 = pickTruckVal(rec.t5, t.t5), t10 = pickTruckVal(rec.t10, t.t10), tr20 = pickTruckVal(rec.tr20, t.tr20), tr40 = pickTruckVal(rec.tr40, t.tr40);
-        const maxQty = Math.max(Number(t1)||0, Number(t3)||0, Number(t5)||0, Number(t10)||0, Number(tr20)||0, Number(tr40)||0);
+        const t1 = pickTruckVal(rec.t1, t.t1);
+        const t3 = pickTruckVal(rec.t3, t.t3);
+        const t5 = pickTruckVal(rec.t5, t.t5);
+        const t10 = pickTruckVal(rec.t10, t.t10);
+        const tr20 = pickTruckVal(rec.tr20, t.tr20);
+        const tr40 = pickTruckVal(rec.tr40, t.tr40);
+
+        const maxQty = Math.max(
+          Number(t1) || 0, Number(t3) || 0, Number(t5) || 0,
+          Number(t10) || 0, Number(tr20) || 0, Number(tr40) || 0
+        );
         const calcWeight = (gw !== '' &amp;&amp; maxQty &gt; 0) ? (gw * maxQty) : '';
         const totalWeight = toNumOrBlank(rec.totalWeight) !== '' ? toNumOrBlank(rec.totalWeight) : calcWeight;
-        const rowValues = [dateVal, article, code, size, gw, totalWeight, t1, t3, t5, t10, tr20, tr40, note, toNumOrBlank(rec.c20), toNumOrBlank(rec.c40), recId];
+
+        const rowValues = [
+          dateVal, article, code, size, gw, totalWeight,
+          t1, t3, t5, t10, tr20, tr40,
+          note, toNumOrBlank(rec.c20), toNumOrBlank(rec.c40), recId
+        ];
+
         const idx = getSheetIndex(sh, true);
         const newSig = cleanKey([dateVal, article, code, size, t1, t3, t5, t10, tr20, tr40]);
         const targetRow = (recId &amp;&amp; idx.byId[recId]) ? idx.byId[recId] : (idx.bySig[newSig] || -1);
-        const writeRow = targetRow !== -1 ? targetRow : (idx.lastRow = Math.max(idx.lastRow, sh.getLastRow()) + 1);
+
+        let writeRow;
+        if (targetRow !== -1) {
+          writeRow = targetRow;
+        } else {
+          idx.lastRow = Math.max(idx.lastRow, sh.getLastRow()) + 1;
+          writeRow = idx.lastRow;
+        }
         writeRowWithTextDate(sh, writeRow, rowValues);
         if (recId) idx.byId[recId] = writeRow;
         if (newSig) idx.bySig[newSig] = writeRow;
@@ -2176,24 +2388,47 @@ function doPost(e) {
         if (sh.getLastRow() === 0) {
           sh.appendRow(['Tarikh', 'Article', 'Item Code', 'Size', 'GW (kg)', "Kontena 20'", "Kontena 40'HC", "Susunan 40'", 'Nota', 'Record_ID']);
         }
+
         const sus40 = (rec.susunan40 || '').toString().trim();
-        const rowValues = [dateVal, article, code, size, gw, toNumOrBlank(rec.c20), toNumOrBlank(rec.c40), sus40, note, recId];
+        const rowValues = [
+          dateVal, article, code, size, gw,
+          toNumOrBlank(rec.c20), toNumOrBlank(rec.c40),
+          sus40, note, recId
+        ];
+
         const idx = getSheetIndex(sh, false);
         const newKey = cleanKey([article, code, size]);
         const targetRow = (recId &amp;&amp; idx.byId[recId]) ? idx.byId[recId] : (newKey &amp;&amp; idx.bySig[newKey] ? idx.bySig[newKey] : -1);
-        const writeRow = targetRow !== -1 ? targetRow : (idx.lastRow = Math.max(idx.lastRow, sh.getLastRow()) + 1);
+
+        let writeRow;
+        if (targetRow !== -1) {
+          writeRow = targetRow;
+        } else {
+          idx.lastRow = Math.max(idx.lastRow, sh.getLastRow()) + 1;
+          writeRow = idx.lastRow;
+        }
         writeRowWithTextDate(sh, writeRow, rowValues);
         if (recId) idx.byId[recId] = writeRow;
         if (newKey) idx.bySig[newKey] = writeRow;
       }
+
+      appendAuditLog(ss, dateVal, timeStr, recId, targetSheetName, article, code, auth.actor, appSource);
       savedCount++;
       if (recId) savedIds.push(recId);
     });
 
     SpreadsheetApp.flush();
     clearGetCache();
-    if (savedCount === 0) return jsonResponse({ ok: false, count: 0, error: skipped.length ? skipped[0].reason : 'Tiada rekod dapat disimpan.' });
-    return jsonResponse({ ok: true, count: savedCount, ids: savedIds, skipped: skipped });
+
+    if (savedCount === 0) {
+      return jsonResponse({
+        ok: false,
+        count: 0,
+        error: skipped.length ? skipped[0].reason : 'Tiada rekod dapat disimpan.'
+      });
+    }
+
+    return jsonResponse({ ok: true, count: savedCount, ids: savedIds, skipped: skipped, savedBy: auth.actor });
   } catch (err) {
     return jsonResponse({ ok: false, error: err.message });
   } finally {
@@ -2311,12 +2546,22 @@ function doPost(e) {
  </div>
  </div>
 
+ <div class="form-grid-2" style="background:#f0f9ff;border:1px solid #7dd3fc;border-radius:10px;padding:8px 8px 2px;margin-bottom:9px;">
+ <div class="form-group">
+ <label style="color:#0369a1;">Nama Staf *</label>
+ <input type="text" id="cmStaffName" class="form-input" placeholder="cth: FAZLEEN" autocomplete="username">
+ </div>
+ <div class="form-group">
+ <label style="color:#0369a1;">Kod Staf *</label>
+ <input type="password" id="cmStaffCode" class="form-input" placeholder="Kod rahsia" autocomplete="current-password">
+ </div>
+ </div>
  <label style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#0f172a;margin:4px 0 10px;cursor:pointer;">
  <input type="checkbox" id="cmAutoPush" checked> Hantar terus rekod ini ke Google Sheets (jika URL API dipasang)
  </label>
  <div style="display:flex;gap:8px;">
  <button type="button" style="flex:1;padding:10px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:10px;font-weight:700;cursor:pointer;" onclick="closeCustomModal()">Batal</button>
- <button type="button" style="flex:2;padding:10px;background:#0a2540;color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;" onclick="saveCustomRecord()">&#x2705; Simpan Rekod</button>
+ <button type="button" id="btnSaveCustomRecord" style="flex:2;padding:10px;background:#0a2540;color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;" onclick="saveCustomRecord()">&#x2705; Simpan Rekod</button>
  </div>
  </div>
 </div>
@@ -2442,6 +2687,11 @@ const LOG_KOMBINASI_KEY = 'solmax_v7_0_log_kombinasi';
 const CUSTOM_KEY = 'solmax_v4_custom_records';
 const LAST_SYNC_KEY = 'solmax_v5_last_sync_ts';
 const APPS_SCRIPT_URL_KEY = 'solmax_v5_apps_script_url';
+const STAFF_NAME_KEY = 'solmax_v7_staff_name';
+const STAFF_CODE_KEY = 'solmax_v7_staff_code';
+let isCustomSaveBusy = false;
+function getSavedStaffName() { return (localStorage.getItem(STAFF_NAME_KEY) || '').trim(); }
+function getSavedStaffCode() { return (sessionStorage.getItem(STAFF_CODE_KEY) || '').trim(); }
 const APP_TIMEZONE = 'Asia/Kuala_Lumpur';
 
 function getMytParts(dateInput = new Date()) {
@@ -2793,6 +3043,10 @@ function updateApiBadgeUI() {
 function openAppsScriptModal() {
  const inp = document.getElementById('appsScriptUrlInput');
  if (inp) inp.value = getAppsScriptUrl();
+ const nEl = document.getElementById('apiStaffName');
+ const cEl = document.getElementById('apiStaffCode');
+ if (nEl) nEl.value = getSavedStaffName();
+ if (cEl) cEl.value = getSavedStaffCode();
  document.getElementById('appsScriptModal').classList.add('open');
 }
 
@@ -2812,6 +3066,18 @@ function saveAppsScriptUrl() {
  return;
  }
  localStorage.setItem(APPS_SCRIPT_URL_KEY, val);
+ const nEl = document.getElementById('apiStaffName');
+ const cEl = document.getElementById('apiStaffCode');
+ if (nEl) {
+  const nm = str(nEl.value).toUpperCase();
+  if (nm) localStorage.setItem(STAFF_NAME_KEY, nm);
+  else localStorage.removeItem(STAFF_NAME_KEY);
+ }
+ if (cEl) {
+  const cd = str(cEl.value);
+  if (cd) sessionStorage.setItem(STAFF_CODE_KEY, cd);
+  else sessionStorage.removeItem(STAFF_CODE_KEY);
+ }
  updateApiBadgeUI();
  closeAppsScriptModal();
  if (val) {
@@ -2821,14 +3087,27 @@ function saveAppsScriptUrl() {
  }
 }
 
-async function pushRecordsToAppsScript(recordsToPush, silent = false) {
+async function pushRecordsToAppsScript(recordsToPush, silent = false, authOverride = null) {
  const url = getAppsScriptUrl();
  if (!url) {
  const errMsg = 'URL Apps Script belum dipasang.';
  if (!silent) showToast('Sila pasang URL Apps Script dahulu pada butang API.');
- return { ok: false, count: 0, ids: [], skipped: [], error: errMsg };
+ return { ok: false, authError: false, count: 0, ids: [], skipped: [], error: errMsg };
  }
- const payloadStr = JSON.stringify({ records: recordsToPush });
+ const staffName = str(authOverride?.staffName ?? getSavedStaffName()).toUpperCase();
+ const staffCode = str(authOverride?.staffCode ?? getSavedStaffCode());
+ if (!staffName || !staffCode) {
+ const errMsg = 'Sila isi Nama Staf dan Kod Staf dahulu.';
+ if (!silent) showToast(errMsg);
+ return { ok: false, authError: true, count: 0, ids: [], skipped: [], error: errMsg };
+ }
+ const payloadStr = JSON.stringify({
+ origin: window.location.origin,
+ appSource: 'PHONE',
+ staffName,
+ staffCode,
+ records: recordsToPush
+ });
  try {
  const resp = await fetchWithTimeout(url, {
  method: 'POST',
@@ -2839,19 +3118,20 @@ async function pushRecordsToAppsScript(recordsToPush, silent = false) {
  if (!resp.ok) {
  const errMsg = `HTTP ${resp.status} daripada Apps Script`;
  if (!silent) showToast(`Gagal hantar ke Sheet: ${errMsg}`);
- return { ok: false, count: 0, ids: [], skipped: [], error: errMsg };
+ return { ok: false, authError: false, count: 0, ids: [], skipped: [], error: errMsg };
  }
  const resJson = await resp.json().catch(() => null);
  if (!resJson || typeof resJson !== 'object') {
  const errMsg = 'Respons pelayan bukan JSON sah (semak akses Deploy: Anyone).';
  if (!silent) showToast('Gagal hantar: respons pelayan tidak sah.');
- return { ok: false, count: 0, ids: [], skipped: [], error: errMsg };
+ return { ok: false, authError: false, count: 0, ids: [], skipped: [], error: errMsg };
  }
  if (!resJson.ok) {
  const errMsg = str(resJson.error) || 'Pelayan menolak penyimpanan rekod.';
- if (!silent) showToast(`Ditolak pelayan: ${errMsg.slice(0, 60)}`);
+ if (!silent) showToast(errMsg.slice(0, 65));
  return {
  ok: false,
+ authError: Boolean(resJson.authError),
  count: Number(resJson.count) || 0,
  ids: Array.isArray(resJson.ids) ? resJson.ids : [],
  skipped: Array.isArray(resJson.skipped) ? resJson.skipped : [],
@@ -2868,7 +3148,7 @@ async function pushRecordsToAppsScript(recordsToPush, silent = false) {
  showToast(`Berjaya hantar ${count} rekod ke Google Sheets!`);
  }
  }
- return { ok: true, count, ids, skipped, error: '' };
+ return { ok: true, authError: false, count, ids, skipped, error: '' };
  } catch (e) {
  const errMsg = (typeof navigator !== 'undefined' && navigator.onLine === false)
  ? 'Peranti berada dalam mod Offline'
@@ -2876,7 +3156,7 @@ async function pushRecordsToAppsScript(recordsToPush, silent = false) {
  ? 'Timeout sambungan (>15s)'
  : (str(e && e.message) || 'Sambungan gagal / disekat CORS'));
  if (!silent) showToast(`Gagal hantar: ${errMsg.slice(0, 55)}`);
- return { ok: false, count: 0, ids: [], skipped: [], error: errMsg };
+ return { ok: false, authError: false, count: 0, ids: [], skipped: [], error: errMsg };
  }
 }
 
@@ -2885,6 +3165,19 @@ async function pushManualRecordsToSheet() {
  showToast('Tiada rekod manual untuk dihantar.');
  return;
  }
+ const nEl = document.getElementById('apiStaffName');
+ const cEl = document.getElementById('apiStaffCode');
+ const staffName = str(nEl ? nEl.value : getSavedStaffName()).toUpperCase();
+ const staffCode = str(cEl ? cEl.value : getSavedStaffCode());
+ if (!staffName || !staffCode) {
+ showToast('Sila isi Nama Staf dan Kod Staf dahulu.');
+ if (!staffName && nEl) nEl.focus();
+ else if (cEl) cEl.focus();
+ return;
+ }
+ localStorage.setItem(STAFF_NAME_KEY, staffName);
+ sessionStorage.setItem(STAFF_CODE_KEY, staffCode);
+
  let idsPatched = false;
  customRecords = customRecords.map(r => {
  if (r && r.id) return r;
@@ -2896,8 +3189,14 @@ async function pushManualRecordsToSheet() {
  localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRecords));
  }
 
- const res = await pushRecordsToAppsScript(customRecords, false);
- if (!res.ok) return;
+ const res = await pushRecordsToAppsScript(customRecords, false, { staffName, staffCode });
+ if (!res.ok) {
+ if (res.authError) {
+ sessionStorage.removeItem(STAFF_CODE_KEY);
+ if (cEl) { cEl.value = ''; cEl.focus(); }
+ }
+ return;
+ }
 
  const confirmedIds = new Set(res.ids);
  const skippedIds = new Set(
@@ -3836,7 +4135,8 @@ async function syncViaAppsScript(force = false) {
  if (!apiUrl) throw new Error('Tiada URL Apps Script');
  const sep = apiUrl.includes('?') ? '&' : '?';
  const forceParam = force ? '&force=1' : '';
- const resp = await fetchWithTimeout(`${apiUrl}${sep}_t=${Date.now()}${forceParam}`, { method: 'GET', redirect: 'follow' }, 12000);
+ const originParam = `&origin=${encodeURIComponent(window.location.origin)}`;
+ const resp = await fetchWithTimeout(`${apiUrl}${sep}_t=${Date.now()}${forceParam}${originParam}`, { method: 'GET', redirect: 'follow' }, 12000);
  if (!resp.ok) throw new Error(`HTTP ${resp.status} daripada Apps Script`);
  const data = await resp.json();
  if (!data || !data.ok || !data.sheets) throw new Error('Format JSON Apps Script tidak sah');
@@ -6100,6 +6400,10 @@ function openCustomModal(editId = '') {
  document.getElementById('cmDate').value = getMytDateDMY();
  document.getElementById('cmPacking').value = '';
  }
+ const nEl = document.getElementById('cmStaffName');
+ const cEl = document.getElementById('cmStaffCode');
+ if (nEl) nEl.value = getSavedStaffName();
+ if (cEl) cEl.value = getSavedStaffCode();
  document.getElementById('customModal').classList.add('open');
 }
 
@@ -6108,6 +6412,7 @@ function closeCustomModal() {
 }
 
 async function saveCustomRecord() {
+ if (isCustomSaveBusy) return;
  const targetTab = document.getElementById('cmTargetTab').value;
  const art = str(document.getElementById('cmArticle').value).toUpperCase();
  const code = str(document.getElementById('cmCode').value);
@@ -6192,6 +6497,7 @@ async function saveCustomRecord() {
  };
  }
 
+ const persistLocalCustom = () => {
  if (editId) {
  const idx = customRecords.findIndex(r => r.id === editId);
  if (idx !== -1) customRecords[idx] = recordObj;
@@ -6199,32 +6505,64 @@ async function saveCustomRecord() {
  } else {
  customRecords.unshift(recordObj);
  }
-
  localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRecords));
  rebuildArticleOutRecords();
  closeCustomModal();
  refreshAllViews();
+ };
 
  if (autoPush && getAppsScriptUrl()) {
- const res = await pushRecordsToAppsScript([recordObj], true);
+ const nEl = document.getElementById('cmStaffName');
+ const cEl = document.getElementById('cmStaffCode');
+ const staffName = str(nEl?.value).toUpperCase();
+ const staffCode = str(cEl?.value);
+ if (!staffName || !staffCode) {
+ showToast('Sila isi Nama Staf dan Kod Staf untuk hantar ke Google Sheets!');
+ if (!staffName && nEl) nEl.focus();
+ else if (cEl) cEl.focus();
+ return;
+ }
+ localStorage.setItem(STAFF_NAME_KEY, staffName);
+ sessionStorage.setItem(STAFF_CODE_KEY, staffCode);
+
+ const btn = document.getElementById('btnSaveCustomRecord');
+ const origHtml = btn ? btn.innerHTML : '&#x2705; Simpan Rekod';
+ isCustomSaveBusy = true;
+ if (btn) {
+ btn.disabled = true;
+ btn.textContent = 'Mengesahkan & Menghantar...';
+ }
+ try {
+ const res = await pushRecordsToAppsScript([recordObj], true, { staffName, staffCode });
+ if (res.authError) {
+ sessionStorage.removeItem(STAFF_CODE_KEY);
+ if (cEl) { cEl.value = ''; cEl.focus(); }
+ showToast(res.error || 'Nama Staf atau Kod Staf tidak sah.');
+ return;
+ }
  const confirmed = res.ok && (
  res.ids.includes(recordObj.id) ||
  (res.ids.length === 0 && res.count > 0 && res.skipped.length === 0)
  );
  if (confirmed) {
- const targetIdx = customRecords.findIndex(r => r.id === recordObj.id);
- if (targetIdx !== -1) {
- customRecords[targetIdx] = { ...customRecords[targetIdx], syncedToSheet: true };
- localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRecords));
- refreshAllViews();
- }
+ recordObj.syncedToSheet = true;
+ persistLocalCustom();
  const tabLabel = targetTab === 'Article Out' ? 'Article Out' : 'Rekod App';
- showToast(`Rekod disimpan & dihantar ke Google Sheets (${tabLabel})!`);
+ showToast(`Rekod disimpan & disahkan (${staffName}) ke ${tabLabel}!`);
  } else {
+ persistLocalCustom();
  const shortErr = (res.error || (res.skipped.length ? res.skipped[0].reason : 'tidak disahkan')).slice(0, 50);
  showToast(`Disimpan lokal — gagal hantar: ${shortErr}`);
  }
+ } finally {
+ if (btn) {
+ btn.disabled = false;
+ btn.innerHTML = origHtml;
+ }
+ isCustomSaveBusy = false;
+ }
  } else {
+ persistLocalCustom();
  showToast(targetTab === 'Article Out' ? 'Rekod Lori disimpan dalam peranti!' : 'Rekod disimpan dalam peranti!');
  }
 }
