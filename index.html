@@ -12,7 +12,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Logistics Toolbox V7.22 — Logistics Senawang</title>
+<title>Logistics Toolbox V7.23 — Logistics Senawang</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
 <style>
 :root {
@@ -1413,7 +1413,7 @@ body {
 
 <div class="top-header">
  <div class="header-row1" style="align-items:center;">
- <h1 class="brand-title">&#x1F4E6; Logistics Toolbox <span class="v-badge">V7.22</span></h1>
+ <h1 class="brand-title">&#x1F4E6; Logistics Toolbox <span class="v-badge">V7.23</span></h1>
  <span class="count-pill" id="headerCountPill">20 REKOD</span>
  </div>
  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px;">
@@ -1953,8 +1953,8 @@ body {
  <li>Tekan <strong>Deploy &rarr; Manage deployments &rarr; Edit &rarr; New version</strong> &rarr; <strong>Deploy</strong>.</li>
  <li>Salin <strong>Web app URL</strong> (<code>.../exec</code>) &amp; tampal dalam kotak di atas!</li>
  </ol>
- <button type="button" class="btn-sm-card" style="margin-bottom:6px;width:100%;" onclick="copyAppsScriptCode()">&#x1F4CB; Salin Kod Google Apps Script (Logistics Toolbox V7.22)</button>
- <textarea id="appsScriptCodeArea" class="code-snippet-box" readonly onclick="this.select()">const GET_CACHE_KEY = 'logpc_sheets_v1';
+ <button type="button" class="btn-sm-card" style="margin-bottom:6px;width:100%;" onclick="copyAppsScriptCode()">&#x1F4CB; Salin Kod Google Apps Script (Logistics Toolbox V7.23)</button>
+ <textarea id="appsScriptCodeArea" class="code-snippet-box" readonly onclick="this.select()">const GET_CACHE_KEY = 'logpc_sheets_v4';
 const GET_CACHE_TTL_SEC = 30;
 const MAX_CACHE_BYTES = 95000;
 
@@ -1965,6 +1965,37 @@ const AUDIT_SHEET_NAME = 'Audit_Log';
 
 const MAX_FAIL_ATTEMPTS = 5;
 const LOCKOUT_SEC = 60;
+
+/**
+ * Skema Seragam V4.0 (24 Lajur: A–X) berasaskan Article Out.
+ * Lajur N–P kekal serasi dengan V3.0 (Kontena 20', Kontena 40'HC, Record_ID).
+ */
+const MASTER_HEADERS_V4 = [
+  'Loading',            // A (0)
+  'Article',            // B (1)
+  'Item Code',          // C (2)
+  'Size',               // D (3)
+  'GW (kg)',            // E (4)
+  'Total Weight',       // F (5)
+  'Lori - 1 Tan',       // G (6)
+  'Lori - 3 Tan',       // H (7)
+  'Lori - 5 Tan',       // I (8)
+  'Lori - 10 Tan',      // J (9)
+  "Lori - 30'",         // K (10)
+  "Lori - Treler 40'",  // L (11)
+  'Note',               // M (12)
+  "Kontena 20'",        // N (13)
+  "Kontena 40'HC",      // O (14)
+  'Record_ID',          // P (15)
+  "Susunan 40'HC",      // Q (16)
+  "Susunan 20'",        // R (17)
+  'Length (m)',         // S (18)
+  'Width (m)',          // T (19)
+  'High (m)',           // U (20)
+  'Mass (g/m²)',        // V (21)
+  'Status',             // W (22)
+  'Category'            // X (23)
+];
 
 function jsonResponse(obj) {
   return ContentService
@@ -1989,11 +2020,17 @@ function isOriginAllowed(e, payload) {
   return allowed.indexOf(origin) !== -1;
 }
 
+/**
+ * Senarai helaian sistem / dashboard yang TIDAK dipulangkan oleh doGet.
+ * V4.0: Tambah tapisan 'ringkasan' dan 'dashboard' supaya tab Ringkasan V4.0 diabaikan.
+ */
 function isIgnoredSheetName(name) {
   const s = String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
   return (
     s === 'users' ||
     s === 'audit_log' ||
+    s.indexOf('ringkasan') !== -1 ||
+    s.indexOf('dashboard') !== -1 ||
     s.indexOf('est calculator') !== -1 ||
     s.indexOf('calculator') !== -1 ||
     s.indexOf('est ') === 0
@@ -2167,7 +2204,7 @@ function doGet(e) {
       }
     });
 
-    const outStr = JSON.stringify({ ok: true, sheets: sheetsMap });
+    const outStr = JSON.stringify({ ok: true, schemaVersion: '4.0', sheets: sheetsMap });
     const byteLen = Utilities.newBlob(outStr).getBytes().length;
     if (byteLen &lt; MAX_CACHE_BYTES) {
       try {
@@ -2204,6 +2241,7 @@ function cleanKey(parts) {
 function normalizeDateText(val, fallbackDate) {
   const s = String(val || '').trim();
   if (!s) return fallbackDate || '';
+  if (s.toLowerCase() === 'muatan asas') return 'Muatan Asas';
 
   const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:T.*)?$/);
   if (iso) {
@@ -2232,9 +2270,34 @@ function findSheetByNameInsensitive(ss, targetName) {
   return null;
 }
 
+/**
+ * Kesan automatik sama ada tab sasaran sudah menggunakan skema V4.0 (24 lajur A–X)
+ * atau masih dalam format legasi V3.0 (10 lajur untuk Rekod App).
+ */
+function isUniformV4Sheet(sh) {
+  if (!sh || sh.getLastRow() === 0) return true; // Tab baharu terus guna V4.0
+  const maxCols = Math.min(24, Math.max(1, sh.getLastColumn()));
+  const hdrs = sh.getRange(1, 1, 1, maxCols).getDisplayValues()[0].map(function(h) {
+    return String(h || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  });
+  const hasColNCont20 = hdrs.length &gt; 13 &amp;&amp; (hdrs[13].indexOf('kontena') !== -1 || hdrs[13].indexOf("20'") !== -1);
+  const hasColPRecId = hdrs.length &gt; 15 &amp;&amp; hdrs[15].indexOf('record') !== -1;
+  const hasColGLorry = hdrs.length &gt; 6 &amp;&amp; (hdrs[6].indexOf('lori') !== -1 || hdrs[6] === '1t');
+  return hasColNCont20 || hasColPRecId || hasColGLorry || hdrs.length &gt;= 16;
+}
+
 function writeRowWithTextDate(sh, rowIndex, rowValues) {
   sh.getRange(rowIndex, 1).setNumberFormat('@');
+  if (rowValues.length &gt;= 16) {
+    sh.getRange(rowIndex, 16).setNumberFormat('@');
+  }
   sh.getRange(rowIndex, 1, 1, rowValues.length).setValues([rowValues]);
+}
+
+function buildTotalWeightFormula(rowIndex) {
+  return '=IF(AND(ISNUMBER(E' + rowIndex + '),MAX(G' + rowIndex + ':L' + rowIndex + ')&gt;0),' +
+    'ROUND(E' + rowIndex + '*MAX(G' + rowIndex + ':L' + rowIndex + '),1),' +
+    'IF(AND(ISNUMBER(E' + rowIndex + '),ISNUMBER(O' + rowIndex + ')),ROUND(E' + rowIndex + '*O' + rowIndex + ',1),""))';
 }
 
 function doPost(e) {
@@ -2276,11 +2339,11 @@ function doPost(e) {
     const skipped = [];
     const sheetCache = {};
 
-    function getSheetIndex(sh, isAO) {
-      const cacheKey = sh.getName() + '::' + (isAO ? 'AO' : 'APP');
+    function getSheetIndex(sh, isAO, useV4) {
+      const cacheKey = sh.getName() + '::' + (useV4 ? 'V4' : 'V3') + '::' + (isAO ? 'AO' : 'APP');
       if (sheetCache[cacheKey]) return sheetCache[cacheKey];
 
-      const minCols = isAO ? 16 : 10;
+      const minCols = useV4 ? 24 : (isAO ? 16 : 10);
       const lastRow = sh.getLastRow();
       const byId = {};
       const bySig = {};
@@ -2290,13 +2353,15 @@ function doPost(e) {
         const existing = sh.getRange(2, 1, lastRow - 1, numCols).getDisplayValues();
         for (let i = 0; i &lt; existing.length; i++) {
           const rowNum = i + 2;
-          if (isAO) {
+          if (useV4 || isAO) {
             const exId = String(existing[i][15] || '').trim();
             const exDate = normalizeDateText(existing[i][0], '');
-            const exSig = cleanKey([
-              exDate, existing[i][1], existing[i][2], existing[i][3],
-              existing[i][6], existing[i][7], existing[i][8], existing[i][9], existing[i][10], existing[i][11]
-            ]);
+            const exSig = isAO
+              ? cleanKey([
+                  exDate, existing[i][1], existing[i][2], existing[i][3],
+                  existing[i][6], existing[i][7], existing[i][8], existing[i][9], existing[i][10], existing[i][11]
+                ])
+              : cleanKey([existing[i][1], existing[i][2], existing[i][3]]);
             if (exId &amp;&amp; !byId[exId]) byId[exId] = rowNum;
             if (exSig &amp;&amp; !bySig[exSig]) bySig[exSig] = rowNum;
           } else {
@@ -2318,6 +2383,7 @@ function doPost(e) {
       const rawTab = (rec.targetTab || rec.sheet || 'Rekod App').toString().trim();
       const isAO = rawTab.toLowerCase().indexOf('article out') !== -1;
 
+      // Allowlist tab sasaran: hanya "Article Out" atau "Rekod App"
       const targetSheetName = isAO ? 'Article Out' : 'Rekod App';
       const sh = findSheetByNameInsensitive(ss, targetSheetName) || ss.insertSheet(targetSheetName);
 
@@ -2326,7 +2392,7 @@ function doPost(e) {
         return;
       }
 
-      const dateVal = normalizeDateText(rec.update, todayDate);
+      const dateVal = normalizeDateText(rec.update || rec.loadingTime, todayDate);
       const article = (rec.article || '').toString().trim();
       const code = (rec.code || '').toString().trim();
       const size = (rec.size || '').toString().trim();
@@ -2341,14 +2407,13 @@ function doPost(e) {
         return;
       }
 
-      if (isAO) {
-        if (sh.getLastRow() === 0) {
-          sh.appendRow([
-            'Loading Time', 'Article', 'Item Code', 'Size', 'GW (kg)', 'Total Weight (kg)',
-            '1T', '3T', '5T', '10T', "30'", "40'", 'Nota', "Kontena 20'", "Kontena 40'HC", 'Record_ID'
-          ]);
-        }
+      if (sh.getLastRow() === 0) {
+        sh.appendRow(MASTER_HEADERS_V4);
+      }
 
+      const useV4 = isUniformV4Sheet(sh);
+
+      if (useV4) {
         const t = rec.trucks || {};
         const t1 = pickTruckVal(rec.t1, t.t1);
         const t3 = pickTruckVal(rec.t3, t.t3);
@@ -2357,22 +2422,23 @@ function doPost(e) {
         const tr20 = pickTruckVal(rec.tr20, t.tr20);
         const tr40 = pickTruckVal(rec.tr40, t.tr40);
 
-        const maxQty = Math.max(
-          Number(t1) || 0, Number(t3) || 0, Number(t5) || 0,
-          Number(t10) || 0, Number(tr20) || 0, Number(tr40) || 0
-        );
-        const calcWeight = (gw !== '' &amp;&amp; maxQty &gt; 0) ? (gw * maxQty) : '';
-        const totalWeight = toNumOrBlank(rec.totalWeight) !== '' ? toNumOrBlank(rec.totalWeight) : calcWeight;
+        const c20 = toNumOrBlank(rec.c20);
+        const c40 = toNumOrBlank(rec.c40);
+        const sus40 = (rec.susunan40 || '').toString().trim();
+        const sus20 = (rec.susunan20 || '').toString().trim();
+        const lenM = toNumOrBlank(rec.L !== undefined ? rec.L : rec.length);
+        const widM = toNumOrBlank(rec.W !== undefined ? rec.W : rec.width);
+        const highM = toNumOrBlank(rec.H !== undefined ? rec.H : rec.height);
+        const massVal = toNumOrBlank(rec.mass);
+        const isBase = dateVal.toLowerCase() === 'muatan asas';
+        const statusVal = (rec.status || '').toString().trim() || (isBase ? 'Muatan Asas' : 'Bacaan Sebenar');
+        const categoryVal = (rec.category || '').toString().trim() || targetSheetName;
 
-        const rowValues = [
-          dateVal, article, code, size, gw, totalWeight,
-          t1, t3, t5, t10, tr20, tr40,
-          note, toNumOrBlank(rec.c20), toNumOrBlank(rec.c40), recId
-        ];
-
-        const idx = getSheetIndex(sh, true);
-        const newSig = cleanKey([dateVal, article, code, size, t1, t3, t5, t10, tr20, tr40]);
-        const targetRow = (recId &amp;&amp; idx.byId[recId]) ? idx.byId[recId] : (idx.bySig[newSig] || -1);
+        const idx = getSheetIndex(sh, isAO, true);
+        const newSig = isAO
+          ? cleanKey([dateVal, article, code, size, t1, t3, t5, t10, tr20, tr40])
+          : cleanKey([article, code, size]);
+        const targetRow = (recId &amp;&amp; idx.byId[recId]) ? idx.byId[recId] : (newSig &amp;&amp; idx.bySig[newSig] ? idx.bySig[newSig] : -1);
 
         let writeRow;
         if (targetRow !== -1) {
@@ -2381,22 +2447,30 @@ function doPost(e) {
           idx.lastRow = Math.max(idx.lastRow, sh.getLastRow()) + 1;
           writeRow = idx.lastRow;
         }
-        writeRowWithTextDate(sh, writeRow, rowValues);
+
+        const totalWeightFormula = buildTotalWeightFormula(writeRow);
+
+        const rowValuesV4 = [
+          dateVal, article, code, size, gw, totalWeightFormula,
+          t1, t3, t5, t10, tr20, tr40,
+          note, c20, c40, recId,
+          sus40, sus20, lenM, widM, highM,
+          massVal, statusVal, categoryVal
+        ];
+
+        writeRowWithTextDate(sh, writeRow, rowValuesV4);
         if (recId) idx.byId[recId] = writeRow;
         if (newSig) idx.bySig[newSig] = writeRow;
       } else {
-        if (sh.getLastRow() === 0) {
-          sh.appendRow(['Tarikh', 'Article', 'Item Code', 'Size', 'GW (kg)', "Kontena 20'", "Kontena 40'HC", "Susunan 40'", 'Nota', 'Record_ID']);
-        }
-
+        // Fallback legasi V3.0 untuk Rekod App (10 lajur A–J) jika belum dinaik taraf
         const sus40 = (rec.susunan40 || '').toString().trim();
-        const rowValues = [
+        const rowValuesV3 = [
           dateVal, article, code, size, gw,
           toNumOrBlank(rec.c20), toNumOrBlank(rec.c40),
           sus40, note, recId
         ];
 
-        const idx = getSheetIndex(sh, false);
+        const idx = getSheetIndex(sh, false, false);
         const newKey = cleanKey([article, code, size]);
         const targetRow = (recId &amp;&amp; idx.byId[recId]) ? idx.byId[recId] : (newKey &amp;&amp; idx.bySig[newKey] ? idx.bySig[newKey] : -1);
 
@@ -2407,7 +2481,7 @@ function doPost(e) {
           idx.lastRow = Math.max(idx.lastRow, sh.getLastRow()) + 1;
           writeRow = idx.lastRow;
         }
-        writeRowWithTextDate(sh, writeRow, rowValues);
+        writeRowWithTextDate(sh, writeRow, rowValuesV3);
         if (recId) idx.byId[recId] = writeRow;
         if (newKey) idx.bySig[newKey] = writeRow;
       }
@@ -2628,7 +2702,7 @@ function doPost(e) {
  <div class="ai-drawer-sheet">
  <div class="ai-drawer-handle"></div>
  <div class="ai-drawer-head">
- <h3 class="ai-drawer-title" style="display:flex;align-items:center;gap:8px;">&#x2728; AI Quick Ask <span style="font-size:10px;background:#e0f2fe;color:#0284c7;padding:2px 6px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">Gudang Pintar V7.22 &#x2728;</span></h3>
+ <h3 class="ai-drawer-title" style="display:flex;align-items:center;gap:8px;">&#x2728; AI Quick Ask <span style="font-size:10px;background:#e0f2fe;color:#0284c7;padding:2px 6px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">Gudang Pintar V7.23 &#x2728;</span></h3>
  <button type="button" class="btn-del" onclick="closeAiQuickDrawer()">&times;</button>
  </div>
 
@@ -3237,6 +3311,7 @@ function getAllCatalogRecords() {
  .map(r => buildArticleOutSignature(r))
  );
  const filteredBase = baseCatalogRecords.filter(r => {
+ if (typeof isIgnoredSheetV4 === 'function' && isIgnoredSheetV4(r.sheet)) return false;
  if (r.sheet === 'Rekod App') {
  const k = `${str(r.article).toLowerCase()}|${str(r.code).toLowerCase()}|${str(r.size).toLowerCase()}`;
  if (localAppKeys.has(k)) return false;
@@ -4102,8 +4177,223 @@ function articleOutToCatalogItems(aoList) {
  });
 }
 
+/* =========================================================================
+ * PARSER TUNGGAL SERAGAM V4.0 (24 LAJUR A–X)
+ * Menyokong semua 10 tab produk V4.0 + sebarang tab produk baharu secara auto.
+ * ========================================================================= */
+function normHeaderV4(v) {
+  return str(v).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
+}
+
+function isIgnoredSheetV4(sheetName) {
+  const s = normHeaderV4(sheetName);
+  return (
+    s === 'users' ||
+    s === 'audit_log' ||
+    s.includes('ringkasan') ||
+    s.includes('dashboard') ||
+    s.includes('est calculator') ||
+    s.includes('calculator') ||
+    s.startsWith('est ')
+  );
+}
+
+function isUniformV4Header(rows) {
+  if (!Array.isArray(rows) || rows.length < 2 || !Array.isArray(rows[0])) return false;
+  const hdrs = rows[0].map(normHeaderV4);
+  const hasArt = hdrs.includes('article');
+  const hasCode = hdrs.includes('item code');
+  const hasCont = hdrs.some(h => h.includes('kontena') && (h.includes("20'") || h.includes("40'")));
+  const hasLoriOrId = hdrs.some(h => h.includes('lori - 1 tan') || h === 'record_id');
+  return hasArt && hasCode && hasCont && hasLoriOrId;
+}
+
+function parseUniformSheetV4(sheetName, rows) {
+  const out = { fab: [], cat: [], ao: [], lk: [] };
+  if (!Array.isArray(rows) || rows.length < 2) return out;
+  if (isIgnoredSheetV4(sheetName)) return out;
+
+  const sLow = normHeaderV4(sheetName);
+  const headers = rows[0].map(normHeaderV4);
+  const col = {
+    loading: 0, article: 1, code: 2, size: 3, gw: 4, totalWeight: 5,
+    t1: 6, t3: 7, t5: 8, t10: 9, tr20: 10, tr40: 11,
+    note: 12, c20: 13, c40: 14, recId: 15,
+    sus40: 16, sus20: 17, L: 18, W: 19, H: 20,
+    mass: 21, status: 22, category: 23
+  };
+
+  headers.forEach((h, idx) => {
+    if (h === 'loading' || h === 'tarikh' || h === 'update' || h === 'date') col.loading = idx;
+    else if (h === 'article' || h === 'grade / article' || h === 'article / grade') col.article = idx;
+    else if (h === 'item code' || h === 'code') col.code = idx;
+    else if (h === 'size' || h === 'saiz') col.size = idx;
+    else if (h.includes('gw') && !h.includes('40') && !h.includes('20')) col.gw = idx;
+    else if (h.includes('total weight')) col.totalWeight = idx;
+    else if (h.includes('1 tan') || h === '1t') col.t1 = idx;
+    else if (h.includes('3 tan') || h === '3t') col.t3 = idx;
+    else if (h.includes('5 tan') || h === '5t') col.t5 = idx;
+    else if (h.includes('10 tan') || h === '10t') col.t10 = idx;
+    else if (h.includes("30'") || ((h.includes('lori') || h.includes('treler')) && h.includes("20'"))) col.tr20 = idx;
+    else if (h.includes('treler') || (h.includes('lori') && h.includes("40'"))) col.tr40 = idx;
+    else if (h === 'note' || h === 'nota') col.note = idx;
+    else if (h.includes('kontena') && h.includes("20'")) col.c20 = idx;
+    else if (h.includes('kontena') && h.includes("40'")) col.c40 = idx;
+    else if (h === 'record_id' || h === 'record id') col.recId = idx;
+    else if (h.includes('susunan') && h.includes('40')) col.sus40 = idx;
+    else if (h.includes('susunan') && h.includes('20')) col.sus20 = idx;
+    else if (h.startsWith('length')) col.L = idx;
+    else if (h.startsWith('width')) col.W = idx;
+    else if (h.startsWith('high') || h.startsWith('height')) col.H = idx;
+    else if (h.includes('mass') || h.includes('gsm')) col.mass = idx;
+    else if (h === 'status') col.status = idx;
+    else if (h === 'category' || h === 'kategori') col.category = idx;
+  });
+
+  const isAO = sLow.includes('article out');
+  const isFab = sLow.includes('fab');
+  const isSa = sLow.includes('sa (internal)') || sLow === 'sa';
+  const isEnq = sLow.includes('enquiry');
+
+  const truckDefs = [
+    ['t1', col.t1], ['t3', col.t3], ['t5', col.t5],
+    ['t10', col.t10], ['tr20', col.tr20], ['tr40', col.tr40]
+  ];
+
+  const isDateCell = val => {
+    const t = str(val);
+    return /^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}$/.test(t) || /^\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}/.test(t);
+  };
+
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r || r.every(c => !str(c))) continue;
+
+    const art = str(r[col.article]);
+    const code = str(r[col.code]);
+    if (!art && !code) continue;
+    if (normHeaderV4(art) === 'article' || normHeaderV4(code) === 'item code') continue;
+
+    let loadingTime = str(r[col.loading]);
+    let note = str(r[col.note]);
+    const size = str(r[col.size]);
+    const gw = num(r[col.gw]);
+    const totalWeight = num(r[col.totalWeight]);
+    const recId = str(r[col.recId]);
+    const sus40 = str(r[col.sus40]);
+    const sus20 = str(r[col.sus20]);
+    const L = num(r[col.L]);
+    const W = num(r[col.W]);
+    const H = num(r[col.H]);
+    const mass = num(r[col.mass]);
+    const rawStatus = str(r[col.status]);
+    const category = str(r[col.category]);
+
+    const trucksObj = { t1: null, t3: null, t5: null, t10: null, tr20: null, tr40: null };
+    let hasTruckData = false;
+    truckDefs.forEach(([k, idx]) => {
+      const rawVal = str(r[idx]);
+      if (!rawVal) return;
+      if (isDateCell(rawVal)) {
+        if (!loadingTime) loadingTime = rawVal;
+      } else {
+        const q = num(rawVal);
+        if (q !== null && q > 0) {
+          trucksObj[k] = q;
+          hasTruckData = true;
+        }
+      }
+    });
+
+    const rawC20 = num(r[col.c20]);
+    const rawC40 = num(r[col.c40]);
+    let c20 = (rawC20 !== null && rawC20 > 0) ? rawC20 : null;
+    let c40 = (rawC40 !== null && rawC40 > 0) ? rawC40 : null;
+    const hasActualCont = Boolean(c20 || c40);
+
+    if ((isFab || isEnq) && !hasActualCont && L > 0 && W > 0 && H > 0) {
+      const base40 = Math.floor(12.0 / L) * Math.floor(2.28 / W) * Math.floor(2.59 / H);
+      const base20 = Math.floor(6.0 / L) * Math.floor(2.28 / W) * Math.floor(2.28 / H);
+      c40 = Math.floor(base40 * 0.92);
+      c20 = Math.floor(base20 * 0.92);
+    }
+
+    const isEstimated = rawStatus.toLowerCase().includes('anggaran') || ((isFab || isEnq) && !hasActualCont && Boolean(c40 || c20));
+    const status = rawStatus || (isEstimated ? 'Anggaran' : 'Bacaan Sebenar');
+
+    let finalTrucks = hasTruckData ? trucksObj : null;
+    if (isSa && !hasTruckData && gw && gw > 0) {
+      finalTrucks = { t1: null, t3: null, t5: Math.max(1, Math.floor(4500 / gw)), t10: null, tr20: null, tr40: null };
+    }
+
+    const finalArt = art || code.split(' ')[0];
+    const finalCode = code || art;
+    const sizeNums = (size.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+
+    out.cat.push({
+      id: recId,
+      sheet: sheetName,
+      category: category || sheetName,
+      article: finalArt,
+      code: finalCode,
+      grade: finalArt,
+      size,
+      width: W ?? (sizeNums.length >= 1 ? sizeNums[0] : null),
+      length: L ?? (sizeNums.length >= 2 ? sizeNums[1] : null),
+      height: H,
+      mass,
+      gw,
+      c20,
+      c40,
+      trucks: finalTrucks,
+      susunan40: sus40,
+      susunan20: sus20,
+      packing: note,
+      note,
+      status,
+      isEstimated,
+      update: loadingTime || '-'
+    });
+
+    if (isFab && L > 0 && W > 0 && H > 0 && hasActualCont) {
+      out.fab.push({
+        article: finalArt,
+        code: finalCode,
+        size,
+        L, W, H,
+        c20: c20 ?? 0,
+        c40: c40 ?? 0,
+        gw
+      });
+    }
+
+    if (isAO) {
+      out.ao.push({
+        id: recId,
+        loadingTime: loadingTime || '-',
+        article: finalArt,
+        code: finalCode,
+        size,
+        gw,
+        totalWeight,
+        trucks: trucksObj,
+        c20,
+        c40,
+        note
+      });
+    }
+  }
+
+  return out;
+}
+
 function parseSheetByName(s, rows) {
+ if (!Array.isArray(rows) || rows.length < 2) return { fab: [], cat: [], ao: [], lk: [] };
+ if (isIgnoredSheetV4(s)) return { fab: [], cat: [], ao: [], lk: [] };
  const sLow = normHeader(s);
+ if (sLow === 'log kombinasi') return { fab: [], cat: [], ao: [], lk: parseLogKombinasiSheet(rows) };
+ // Laluan Utama V4.0 — 1 parser tunggal seragam untuk semua tab produk (+ tab baharu masa depan)
+ if (isUniformV4Header(rows)) return parseUniformSheetV4(s, rows);
  if (s === 'Fab (Internal)') {
  const res = parseFabInternal(rows);
  return { fab: res.fab, cat: res.cat, ao: [], lk: [] };
@@ -4463,8 +4753,28 @@ function loadInitialData() {
  refreshAllViews();
 }
 
+function syncDynamicCatChips() {
+ const wrap = document.getElementById('catChips');
+ if (!wrap) return;
+ const existing = new Set(Array.from(wrap.querySelectorAll('.cat-chip')).map(b => b.getAttribute('data-sheet')));
+ const discovered = [...new Set(getAllCatalogRecords().map(r => str(r.sheet)).filter(Boolean))];
+ discovered.forEach(sh => {
+ if (!existing.has(sh) && !isIgnoredSheetV4(sh)) {
+ const btn = document.createElement('button');
+ btn.type = 'button';
+ btn.className = 'cat-chip';
+ btn.setAttribute('data-sheet', sh);
+ btn.textContent = sh;
+ btn.onclick = function() { selectCatSheet(sh, this); };
+ wrap.appendChild(btn);
+ existing.add(sh);
+ }
+ });
+}
+
 function refreshAllViews() {
  updateHeaderPill();
+ syncDynamicCatChips();
  populateCatalogArticles();
  populateLoriArticles();
  populateKombinasiVehicles();
@@ -4648,7 +4958,7 @@ function copyKombinasiItemWA(idx) {
  const r = renderedKombinasiSlice[idx];
  if (!r) return;
  const lines = [
- `*Rujukan Log Kombinasi (Logistics Toolbox V7.22)*`,
+ `*Rujukan Log Kombinasi (Logistics Toolbox V7.23)*`,
  `Kod Produk: *${r.kod}*`,
  `Saiz Asas: ${r.saiz || '-'} | Kenderaan: *${r.kenderaan || '-'}*`,
  `Kombinasi: ${r.kombinasi || '-'}`
@@ -4897,7 +5207,7 @@ function copyAnggaranWA() {
  const p20 = document.getElementById('res20Pcs').textContent.trim();
  const w20 = document.getElementById('res20Weight').textContent.trim();
  const lines = [
- `*Anggaran Muatan Kontena (Logistics Toolbox V7.22)*`,
+ `*Anggaran Muatan Kontena (Logistics Toolbox V7.23)*`,
  `Dimensi: ${L}m (L) x ${W}m (W) x ${H}m (H)`,
  `Container 40'HC: *${p40}* (Julat: ${r40})${w40 !== '-' ? ' | Berat: ' + w40 : ''}`,
  `Container 20': *${p20}*${w20 !== '-' ? ' | Berat: ' + w20 : ''}`
@@ -5376,7 +5686,7 @@ function copyGabunganWA() {
  const d20 = document.getElementById('gab20Detail').innerText.replace(/\n+/g, ' | ').trim();
 
  const lines = [
- `*Keperluan Kontena (Logistics Toolbox V7.22)*`,
+ `*Keperluan Kontena (Logistics Toolbox V7.23)*`,
  ...(itemLines.length ? itemLines : ['• Tiada item dipilih']),
  `40'HC: *${c40}* (${d40})`,
  `20' Std: *${c20}* (${d20})`
@@ -6316,7 +6626,7 @@ function copyLoriItemWA(idx) {
  if (ec.c20) contParts.push(`Kontena - 20': ${ec.c20} unit`);
  if (ec.c40) contParts.push(`Kontena - 40'HC: ${ec.c40} unit`);
  const lines = [
- `*Rekod Lori & Kontena Article Out (Logistics Toolbox V7.22)*`,
+ `*Rekod Lori & Kontena Article Out (Logistics Toolbox V7.23)*`,
  `Article: *${r.article}* (${r.code})`,
  `Saiz: ${r.size || '-'}`,
  `Lori / Treler: ${usedTrucks.length ? usedTrucks.join(' | ') : 'Tiada rekod'}`
@@ -6586,7 +6896,7 @@ function closeBackupModal() {
 
 function buildBackupPayload() {
  return JSON.stringify({
- app: 'Logistics_Toolbox_V7_22',
+ app: 'Logistics_Toolbox_V7_23',
  exportedAt: new Date().toISOString(),
  customRecords: customRecords
  }, null, 2);
@@ -7009,7 +7319,7 @@ function buildLocalAiReply(modeOrQuestion) {
  const w40 = document.getElementById('res40Weight') ? document.getElementById('res40Weight').textContent.trim() : '-';
  const w20 = document.getElementById('res20Weight') ? document.getElementById('res20Weight').textContent.trim() : '-';
  plainLines = [
- `*Anggaran Muatan Kontena (Logistics Toolbox V7.22)*`,
+ `*Anggaran Muatan Kontena (Logistics Toolbox V7.23)*`,
  `Dimensi: ${snap.L}m (L) x ${snap.W}m (W) x ${snap.H}m (H)`,
  `Container 40'HC: *${snap.pcs40}*${w40 !== '-' ? ' | Berat: ' + w40 : ''}`,
  `Container 20': *${snap.pcs20}*${w20 !== '-' ? ' | Berat: ' + w20 : ''}`
@@ -7026,7 +7336,7 @@ function buildLocalAiReply(modeOrQuestion) {
  const d40 = document.getElementById('gab40Detail') ? document.getElementById('gab40Detail').innerText.replace(/\n+/g, ' | ').trim() : snap.detail;
  const d20 = document.getElementById('gab20Detail') ? document.getElementById('gab20Detail').innerText.replace(/\n+/g, ' | ').trim() : '';
  plainLines = [
- `*Keperluan Kontena (Logistics Toolbox V7.22)*`,
+ `*Keperluan Kontena (Logistics Toolbox V7.23)*`,
  ...(itemLines.length ? itemLines : ['• Tiada item dipilih']),
  `40'HC: *${snap.c40}* (${d40})`,
  `20' Std: *${snap.c20}*${d20 ? ' (' + d20 + ')' : ''}`
@@ -7055,7 +7365,7 @@ function buildLocalAiReply(modeOrQuestion) {
  plainLines = lastLoriRecText.split('\n');
  } else {
  plainLines = [
- `*Cadangan Lori (Logistics Toolbox V7.22)*`,
+ `*Cadangan Lori (Logistics Toolbox V7.23)*`,
  `Article: ${snap.art || 'Semua Article'}`,
  ...(snap.size ? [`Saiz: ${snap.size}`] : []),
  ...(snap.qty ? [`Kuantiti: ${snap.qty} unit`] : []),
@@ -7067,7 +7377,7 @@ function buildLocalAiReply(modeOrQuestion) {
  ? renderedKombinasiSlice.slice(0, 5)
  : logKombinasiRecords.filter(r => !r.isMasterRule).slice(0, 5);
  plainLines = [
- `*Rujukan Log Kombinasi (Logistics Toolbox V7.22)*`,
+ `*Rujukan Log Kombinasi (Logistics Toolbox V7.23)*`,
  ...(listToUse.length
  ? listToUse.map(r => `• ${r.kod} (${r.saiz || '-'} | ${r.kenderaan || '-'}): ${r.kombinasi}${r.jumlahRoll ? ' [' + r.jumlahRoll + ' roll]' : ''}`)
  : ['• Tiada rekod kombinasi ditemui'])
@@ -7077,7 +7387,7 @@ function buildLocalAiReply(modeOrQuestion) {
  ? renderedCatalogSlice.slice(0, 5)
  : [];
  plainLines = [
- `*Rujukan Katalog (Logistics Toolbox V7.22)*`,
+ `*Rujukan Katalog (Logistics Toolbox V7.23)*`,
  ...(catList.length
  ? catList.map(r => `• ${r.code || r.article} (${r.size || '-'}): 20'=${r.c20 ?? '-'} | 40'HC=${r.c40 ?? '-'}`)
  : ['• Sila cari item pada tab Katalog untuk menjana ringkasan.'])
@@ -7110,7 +7420,7 @@ function buildLocalAiReply(modeOrQuestion) {
  } else if (snap.activeTab === 'lori') {
  return `<strong>Maklumat Lori:</strong> Cadangan lori berdasarkan sheet Article Out untuk ${snap.art || 'item ini'} ialah ${snap.rec || 'tidak dinyatakan'}. Semak semula panjang lori berbanding barang.`;
  } else {
- return `<strong>Gudang Pintar V7.22:</strong> Anda boleh tanya tentang rekod dalam <em>Log Kombinasi</em> (cth: PET10050M, PET60050, TS20), kiraan pallet PVD (22 roll/pallet, tinggi 2.2m, max 20 pallet di Lori 40'), atau saiz asas roll (KE 4m, ENM 4.5m, PET 5m).`;
+ return `<strong>Gudang Pintar V7.23:</strong> Anda boleh tanya tentang rekod dalam <em>Log Kombinasi</em> (cth: PET10050M, PET60050, TS20), kiraan pallet PVD (22 roll/pallet, tinggi 2.2m, max 20 pallet di Lori 40'), atau saiz asas roll (KE 4m, ENM 4.5m, PET 5m).`;
  }
 }
 
@@ -7455,7 +7765,7 @@ window.addEventListener('DOMContentLoaded', () => {
  <div class="lt-modal-header">
  <div>
  <h2 id="tabGuideTitle" class="lt-modal-title">&#x1F4D8; Panduan Tab Santai</h2>
- <p class="lt-modal-sub">Logistics Toolbox V7.22 &bull; Logistics Senawang</p>
+ <p class="lt-modal-sub">Logistics Toolbox V7.23 &bull; Logistics Senawang</p>
  </div>
  <button
  type="button"
