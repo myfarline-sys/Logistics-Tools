@@ -1,3 +1,4 @@
+const CACHE_PREFIX = 'logtool-mobile-';
 const CACHE_NAME = 'logtool-mobile-v7-23';
 const CORE_ASSETS = [
   './',
@@ -7,53 +8,110 @@ const CORE_ASSETS = [
   './icon-512.png'
 ];
 
+// Benarkan cache luar hanya untuk pustaka Excel (SheetJS) supaya mod offline kekal jalan
+const ALLOWED_EXTERNAL_CACHE_HOSTS = ['cdn.sheetjs.com'];
+
+function isCacheableResponse(res) {
+  return Boolean(
+    res &&
+    res.ok &&
+    res.status === 200 &&
+    (res.type === 'basic' || res.type === 'cors')
+  );
+}
+
 self.addEventListener('install', (e) => {
-  self.skipWaiting();
   e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME)
+      .then((cache) =>
+        Promise.all(
+          CORE_ASSETS.map((asset) =>
+            fetch(new Request(asset, { cache: 'no-cache' }))
+              .then((resp) => {
+                if (!isCacheableResponse(resp)) throw new Error('Gagal cache: ' + asset);
+                return cache.put(asset, resp);
+              })
+          )
+        )
+      )
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME)
+            .map((k) => caches.delete(k))
+        )
+      )
+      .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  const url = new URL(e.request.url);
+  const req = e.request;
+  if (req.method !== 'GET') return;
 
-  // Jangan cache panggilan API Google Apps Script, Gemini atau Google Sheets dinamik
-  if (
-    url.hostname.includes('script.google.com') ||
-    url.hostname.includes('googleapis.com') ||
-    url.hostname.includes('docs.google.com') ||
-    url.hostname.includes('corsproxy.io') ||
-    url.hostname.includes('allorigins.win')
-  ) {
+  const url = new URL(req.url);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  // Jangan cache parameter dinamik (_t=...) atau panggilan API luar
+  if (url.searchParams.has('_t')) return;
+
+  const isSameOrigin = url.origin === self.location.origin;
+  const isAllowedCdn = ALLOWED_EXTERNAL_CACHE_HOSTS.includes(url.hostname);
+
+  if (!isSameOrigin && !isAllowedCdn) return;
+
+  const isHtmlNav =
+    isSameOrigin &&
+    (req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('/index.html'));
+
+  if (isHtmlNav) {
+    // Network-First dengan pengesahan pelayan supaya kemas kini terus dikesan
+    e.respondWith(
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
+        .then((res) => {
+          if (isCacheableResponse(res)) {
+            const copy = res.clone();
+            e.waitUntil(
+              caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {})
+            );
+          }
+          return res;
+        })
+        .catch(async () => {
+          const hit = (await caches.match(req)) || (await caches.match('./index.html')) || (await caches.match('./'));
+          return hit || Response.error();
+        })
+    );
     return;
   }
 
-  // Strategi Network-First + fallback navigasi offline ke index.html
+  // Stale-While-Revalidate untuk ikon, manifest, dan pustaka SheetJS
   e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
-        }
-        return res;
-      })
-      .catch(async () => {
-        const cached = await caches.match(e.request);
-        if (cached) return cached;
-        if (e.request.mode === 'navigate') {
-          return (await caches.match('./index.html')) || (await caches.match('./'));
-        }
-        return Response.error();
-      })
+    caches.match(req).then((cached) => {
+      const networkPromise = fetch(req)
+        .then((res) => {
+          if (isCacheableResponse(res)) {
+            const copy = res.clone();
+            e.waitUntil(
+              caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {})
+            );
+          }
+          return res;
+        })
+        .catch(() => cached || Response.error());
+
+      if (cached) {
+        e.waitUntil(networkPromise.catch(() => {}));
+        return cached;
+      }
+      return networkPromise;
+    })
   );
 });
