@@ -1,4 +1,4 @@
-const CACHE_NAME = 'logtool-mobile-v7-22';
+const CACHE_NAME = 'logtool-mobile-v7-23';
 const CORE_ASSETS = [
   './',
   './index.html',
