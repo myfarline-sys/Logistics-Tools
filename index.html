@@ -3614,6 +3614,7 @@ let _effCapIndex = null;
 let _effCapCache = new WeakMap();
 let _validMultiCacheAll = null;
 let _validMultiCacheCont = null;
+let _gabUniqueCache = null;
 
 function invalidateCatalogCache() {
  _allCatCache = null;
@@ -3627,6 +3628,7 @@ function invalidateCatalogCache() {
  _effCapCache = new WeakMap();
  _validMultiCacheAll = null;
  _validMultiCacheCont = null;
+ _gabUniqueCache = null;
 }
 
 function isCatalogCacheFresh() {
@@ -3702,6 +3704,7 @@ function getAllCatalogRecords() {
  _effCapCache = new WeakMap();
  _validMultiCacheAll = null;
  _validMultiCacheCont = null;
+ _gabUniqueCache = null;
  return _allCatCache;
 }
 
@@ -4695,7 +4698,7 @@ function isUniformV4Header(rows) {
 }
 
 function parseUniformSheetV4(sheetName, rows) {
-  const out = { fab: [], cat: [], ao: [], lk: [] };
+  const out = { fab: [], cat: [], ao: [] };
   if (!Array.isArray(rows) || rows.length < 2) return out;
   if (isIgnoredSheetV4(sheetName)) return out;
 
@@ -5681,6 +5684,7 @@ function recalcSizeEstimator() {
 
  const tol = 0.05;
  const matches = fabInternalRecords.filter(r =>
+ r.L > 0 && r.W > 0 && r.H > 0 &&
  Math.abs(r.L - L) <= tol &&
  Math.abs(r.W - W) <= tol &&
  Math.abs(r.H - H) <= tol
@@ -5733,21 +5737,27 @@ function recalcSizeEstimator() {
  </tr>
  `).join('');
  } else {
- badge.innerHTML = `ANGGARAN<br>TEORI`;
+ const practicalFactor = 0.9;
+ const est40 = theory40 > 0 ? Math.max(1, Math.round(theory40 * practicalFactor)) : 0;
+ const est20 = theory20 > 0 ? Math.max(1, Math.round(theory20 * practicalFactor)) : 0;
+ finalPcs40 = est40;
+ finalPcs20 = est20;
+
+ badge.innerHTML = `ANGGARAN<br>LOGIK (90%)`;
  tblBadge.innerHTML = `0<br>item`;
 
- document.getElementById('res40Pcs').innerHTML = `${theory40} <span>pcs</span>`;
- document.getElementById('res40Range').textContent = `${theory40} pcs (Teori)`;
- document.getElementById('res40Source').textContent = "Kiraan Dimensi 40'HC";
+ document.getElementById('res40Pcs').innerHTML = `${est40} <span>pcs</span>`;
+ document.getElementById('res40Range').textContent = `${est40} pcs (Teori: ${theory40})`;
+ document.getElementById('res40Source').textContent = "Anggaran Praktikal 40'HC (0.90x)";
 
- document.getElementById('res20Pcs').innerHTML = `${theory20} <span>pcs</span>`;
- document.getElementById('res20Range').textContent = `${theory20} pcs (Teori)`;
- document.getElementById('res20Source').textContent = "Kiraan Dimensi 20'";
+ document.getElementById('res20Pcs').innerHTML = `${est20} <span>pcs</span>`;
+ document.getElementById('res20Range').textContent = `${est20} pcs (Teori: ${theory20})`;
+ document.getElementById('res20Source').textContent = "Anggaran Praktikal 20' (0.90x)";
 
- document.getElementById('res40Weight').textContent = gwUnit ? `${(theory40 * gwUnit).toLocaleString()} kg` : '-';
- document.getElementById('res20Weight').textContent = gwUnit ? `${(theory20 * gwUnit).toLocaleString()} kg` : '-';
+ document.getElementById('res40Weight').textContent = gwUnit ? `${(est40 * gwUnit).toLocaleString()} kg` : '-';
+ document.getElementById('res20Weight').textContent = gwUnit ? `${(est20 * gwUnit).toLocaleString()} kg` : '-';
 
- tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:14px;">Tiada rekod dimensi tepat dalam Fab (Internal). Menggunakan kiraan fizikal L&times;W&times;H.</td></tr>`;
+ tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:14px;">Tiada rekod dimensi tepat dalam Fab (Internal). Menggunakan kiraan fizikal L&times;W&times;H dengan faktor praktikal 0.90x (Teori: ${theory40} / ${theory20} pcs).</td></tr>`;
  }
 
  if (weightAlertEl) {
@@ -5936,13 +5946,15 @@ function buildFilteredOptionsHtml(masterItems, filteredItems, selectedKey, targe
 
 function getGabunganUniqueItems() {
  const validItems = getValidMultiItems(true);
+ if (_gabUniqueCache !== null) return _gabUniqueCache;
  const seen = new Set();
- return validItems.filter(it => {
+ _gabUniqueCache = validItems.filter(it => {
  const dupKey = getMultiItemKey(it, 'CONT');
  if (seen.has(dupKey)) return false;
  seen.add(dupKey);
  return true;
  });
+ return _gabUniqueCache;
 }
 
 function renderGabunganRows() {
@@ -6192,9 +6204,19 @@ function recalcGabungan() {
 
  const wBox = document.getElementById('gabWeightAlertBox');
  if (wBox) {
- wBox.innerHTML = totalKg > CONTAINER_WEIGHT_LIMIT_KG
- ? buildWeightAlertHtml(totalKg, CONTAINER_WEIGHT_LIMIT_KG, '1 Kontena Standard (40\'HC / 20\')')
- : '';
+ const use40 = sum40 > 0;
+ const contBySpace = Math.max(1, Math.ceil(use40 ? sum40 : sum20));
+ const contType = use40 ? "40'HC" : "20' Std";
+ const avgKgPerCont = totalKg > 0 ? (totalKg / contBySpace) : 0;
+ const recContByWeight = totalKg > 0 ? Math.ceil(totalKg / CONTAINER_WEIGHT_LIMIT_KG) : 0;
+ if (avgKgPerCont > CONTAINER_WEIGHT_LIMIT_KG) {
+ const scopeLabel = contBySpace > 1
+ ? `purata bagi ${contBySpace}× ${contType} (cadangan minimum ${recContByWeight}× kontena ikut had berat)`
+ : `1× ${contType}`;
+ wBox.innerHTML = buildWeightAlertHtml(avgKgPerCont, CONTAINER_WEIGHT_LIMIT_KG, scopeLabel);
+ } else {
+ wBox.innerHTML = '';
+ }
  }
 }
 
