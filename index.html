@@ -18,14 +18,9 @@
  --navy-dark: #0a2540;
  --navy-mid: #10375c;
  --table-head: #0f172a;
- --grid-bg: #081226;
- --tile-bg: #0c3b66;
- --tile-border: #1d8cf8;
  --bg: #eef2f6;
  --card: #ffffff;
  --text: #0f172a;
- --muted: #64748b;
- --border: #e2e8f0;
  --input-bg: #fefce8;
  --input-border: #eab308;
  --green-pill-bg: #dcfce7;
@@ -1940,7 +1935,7 @@ body {
 
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;">
  <button type="button" class="btn-primary-action" onclick="saveAppsScriptUrl()">&#x1F4BE; Simpan &amp; Test Sync</button>
- <button type="button" class="btn-secondary-action" onclick="pushManualRecordsToSheet()">&#x2B06; Hantar Semua Rekod ke Sheet</button>
+ <button type="button" id="btnPushManualRecords" class="btn-secondary-action" onclick="pushManualRecordsToSheet()">&#x2B06; Hantar Semua Rekod ke Sheet</button>
  </div>
 
  <details style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:9px;margin-bottom:8px;">
@@ -1953,9 +1948,12 @@ body {
  <li>Salin <strong>Web app URL</strong> (<code>.../exec</code>) &amp; tampal dalam kotak di atas!</li>
  </ol>
  <button type="button" class="btn-sm-card" style="margin-bottom:6px;width:100%;" onclick="copyAppsScriptCode()">&#x1F4CB; Salin Kod Google Apps Script (Logistics Toolbox V7.23)</button>
- <textarea id="appsScriptCodeArea" class="code-snippet-box" readonly onclick="this.select()">const GET_CACHE_KEY = 'logpc_sheets_v4';
-const GET_CACHE_TTL_SEC = 30;
-const MAX_CACHE_BYTES = 95000;
+ <textarea id="appsScriptCodeArea" class="code-snippet-box" readonly onclick="this.select()">const GET_CACHE_KEY = 'logpc_sheets_v4'; // kekal untuk pembersihan kunci legasi
+const GET_CACHE_META_KEY = 'logpc_sheets_v4_meta';
+const GET_CACHE_CHUNK_PREFIX = 'logpc_sheets_v4_c';
+const GET_CACHE_TTL_SEC = 300;
+const MAX_CACHE_CHUNK_CHARS = 85000;
+const MAX_CACHE_CHUNKS = 20;
 
 const ALLOWED_ORIGINS_PROP = 'ALLOWED_ORIGINS';
 const CODE_HASH_SALT_PROP = 'CODE_HASH_SALT';
@@ -2047,10 +2045,105 @@ function trimEmptyTrailingRows(rows) {
   return end === rows.length ? rows : rows.slice(0, end);
 }
 
+/**
+ * Buang trailing empty rows &amp; trailing empty cells pada hujung kanan setiap baris sahaja.
+ * Baris kosong di tengah dan susunan indeks lajur sedia ada TIDAK diubah.
+ */
+function trimSheetValues(rows) {
+  if (!Array.isArray(rows) || !rows.length) return [];
+  const trimmedRows = trimEmptyTrailingRows(rows);
+  return trimmedRows.map(function(r) {
+    if (!Array.isArray(r) || !r.length) return [];
+    let endCol = r.length;
+    while (endCol &gt; 0 &amp;&amp; String(r[endCol - 1] || '').trim() === '') {
+      endCol--;
+    }
+    return endCol === 0 ? [] : (endCol === r.length ? r : r.slice(0, endCol));
+  });
+}
+
+function getAllCacheKeys() {
+  const keys = [GET_CACHE_KEY, GET_CACHE_META_KEY];
+  for (let i = 0; i &lt; MAX_CACHE_CHUNKS; i++) {
+    keys.push(GET_CACHE_CHUNK_PREFIX + i);
+  }
+  return keys;
+}
+
 function clearGetCache() {
   try {
-    CacheService.getScriptCache().remove(GET_CACHE_KEY);
+    CacheService.getScriptCache().removeAll(getAllCacheKeys());
   } catch (ignore) {}
+}
+
+function writeGetCache(outStr) {
+  try {
+    const rawBlob = Utilities.newBlob(outStr, 'application/json', 'sheets.json');
+    const gzBlob = Utilities.gzip(rawBlob);
+    const b64 = Utilities.base64Encode(gzBlob.getBytes());
+    if (!b64) {
+      clearGetCache();
+      return false;
+    }
+
+    const chunkCount = Math.ceil(b64.length / MAX_CACHE_CHUNK_CHARS);
+    if (chunkCount &lt;= 0 || chunkCount &gt; MAX_CACHE_CHUNKS) {
+      clearGetCache();
+      return false;
+    }
+
+    const entries = {};
+    for (let i = 0; i &lt; chunkCount; i++) {
+      entries[GET_CACHE_CHUNK_PREFIX + i] = b64.slice(
+        i * MAX_CACHE_CHUNK_CHARS,
+        (i + 1) * MAX_CACHE_CHUNK_CHARS
+      );
+    }
+    entries[GET_CACHE_META_KEY] = JSON.stringify({
+      v: 2,
+      encoding: 'gzip-b64',
+      chunks: chunkCount,
+      ts: Date.now()
+    });
+
+    CacheService.getScriptCache().putAll(entries, GET_CACHE_TTL_SEC);
+    return true;
+  } catch (ignore) {
+    clearGetCache();
+    return false;
+  }
+}
+
+function readGetCache() {
+  try {
+    const cache = CacheService.getScriptCache();
+    const metaRaw = cache.get(GET_CACHE_META_KEY);
+    if (!metaRaw) return null;
+
+    const meta = JSON.parse(metaRaw);
+    if (!meta || meta.encoding !== 'gzip-b64') return null;
+    const chunkCount = Number(meta.chunks || 0);
+    if (!chunkCount || chunkCount &lt;= 0 || chunkCount &gt; MAX_CACHE_CHUNKS) return null;
+
+    const chunkKeys = [];
+    for (let i = 0; i &lt; chunkCount; i++) {
+      chunkKeys.push(GET_CACHE_CHUNK_PREFIX + i);
+    }
+
+    const chunkMap = cache.getAll(chunkKeys);
+    const parts = [];
+    for (let i = 0; i &lt; chunkKeys.length; i++) {
+      const part = chunkMap[chunkKeys[i]];
+      if (part === undefined || part === null || part === '') return null;
+      parts.push(part);
+    }
+
+    const gzBytes = Utilities.base64Decode(parts.join(''));
+    const gzBlob = Utilities.newBlob(gzBytes, 'application/x-gzip');
+    return Utilities.ungzip(gzBlob).getDataAsString('UTF-8');
+  } catch (ignore) {
+    return null;
+  }
 }
 
 function isSha256Hex(val) {
@@ -2086,12 +2179,20 @@ function tukarSemuaKodKeHash() {
   if (!sh || sh.getLastRow() &lt; 2) return;
   const range = sh.getRange(2, 2, sh.getLastRow() - 1, 1);
   const vals = range.getDisplayValues();
-  range.setNumberFormat('@');
+  const newVals = new Array(vals.length);
+  let changed = false;
   for (let i = 0; i &lt; vals.length; i++) {
     const rawCode = String(vals[i][0] || '').trim();
     if (rawCode &amp;&amp; !isSha256Hex(rawCode)) {
-      sh.getRange(i + 2, 2).setValue(hashStaffCode(rawCode));
+      newVals[i] = [hashStaffCode(rawCode)];
+      changed = true;
+    } else {
+      newVals[i] = [vals[i][0]];
     }
+  }
+  if (changed) {
+    range.setNumberFormat('@');
+    range.setValues(newVals);
   }
 }
 
@@ -2158,15 +2259,42 @@ function verifyStaffCredentials(ss, inputName, inputCode) {
   return { ok: true, actor: nama, status: matchedStatus };
 }
 
-function appendAuditLog(ss, dateVal, timeStr, recId, tabName, article, code, actor, appSource) {
+function appendAuditLogsBatch(ss, auditRows, sheetLookup) {
+  if (!Array.isArray(auditRows) || !auditRows.length) return;
   try {
-    let auditSh = findSheetByNameInsensitive(ss, AUDIT_SHEET_NAME);
+    const lookupKey = AUDIT_SHEET_NAME.toLowerCase();
+    let auditSh = (sheetLookup &amp;&amp; sheetLookup[lookupKey])
+      ? sheetLookup[lookupKey]
+      : findSheetByNameInsensitive(ss, AUDIT_SHEET_NAME);
+
     if (!auditSh) {
       auditSh = ss.insertSheet(AUDIT_SHEET_NAME);
-      auditSh.appendRow(['Tarikh', 'Masa', 'Record_ID', 'Tab', 'Article', 'Item Code', 'Staf', 'App']);
+      if (sheetLookup) sheetLookup[lookupKey] = auditSh;
     }
-    auditSh.appendRow([dateVal, timeStr, recId, tabName, article, code, actor, appSource || '']);
+
+    const lastRow = auditSh.getLastRow();
+    if (lastRow === 0) {
+      const header = ['Tarikh', 'Masa', 'Record_ID', 'Tab', 'Article', 'Item Code', 'Staf', 'App'];
+      auditSh.getRange(2, 1, auditRows.length, 1).setNumberFormat('@');
+      auditSh.getRange(2, 3, auditRows.length, 1).setNumberFormat('@');
+      const allRows = [header].concat(auditRows);
+      auditSh.getRange(1, 1, allRows.length, header.length).setValues(allRows);
+    } else {
+      const startRow = lastRow + 1;
+      auditSh.getRange(startRow, 1, auditRows.length, 1).setNumberFormat('@');
+      auditSh.getRange(startRow, 3, auditRows.length, 1).setNumberFormat('@');
+      auditSh.getRange(startRow, 1, auditRows.length, 8).setValues(auditRows);
+    }
   } catch (ignore) {}
+}
+
+function appendAuditLog(ss, dateVal, timeStr, recId, tabName, article, code, actor, appSource) {
+  appendAuditLogsBatch(ss, [[dateVal, timeStr, recId, tabName, article, code, actor, appSource || '']], null);
+}
+
+function isTruthyParam(val) {
+  const s = String(val || '').trim().toLowerCase();
+  return s === '1' || s === 'true' || s === 'yes';
 }
 
 function doGet(e) {
@@ -2175,16 +2303,18 @@ function doGet(e) {
       return jsonResponse({ ok: false, error: 'Akses ditolak: Origin tidak dibenarkan.' });
     }
 
-    const force = Boolean(e &amp;&amp; e.parameter &amp;&amp; (e.parameter.force === '1' || e.parameter.force === 'true'));
-    if (!force) {
-      try {
-        const cached = CacheService.getScriptCache().get(GET_CACHE_KEY);
-        if (cached) {
-          return ContentService
-            .createTextOutput(cached)
-            .setMimeType(ContentService.MimeType.JSON);
-        }
-      } catch (ignore) {}
+    const params = (e &amp;&amp; e.parameter) ? e.parameter : {};
+    const bypassCache = isTruthyParam(params.force) ||
+      isTruthyParam(params.forceRefresh) ||
+      isTruthyParam(params.nocache);
+
+    if (!bypassCache) {
+      const cached = readGetCache();
+      if (cached) {
+        return ContentService
+          .createTextOutput(cached)
+          .setMimeType(ContentService.MimeType.JSON);
+      }
     }
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -2197,19 +2327,14 @@ function doGet(e) {
       const lastCol = sh.getLastColumn();
       if (lastRow &gt; 0 &amp;&amp; lastCol &gt; 0) {
         const vals = sh.getRange(1, 1, lastRow, lastCol).getDisplayValues();
-        sheetsMap[name] = trimEmptyTrailingRows(vals);
+        sheetsMap[name] = trimSheetValues(vals);
       } else {
         sheetsMap[name] = [];
       }
     });
 
     const outStr = JSON.stringify({ ok: true, schemaVersion: '4.0', sheets: sheetsMap });
-    const byteLen = Utilities.newBlob(outStr).getBytes().length;
-    if (byteLen &lt; MAX_CACHE_BYTES) {
-      try {
-        CacheService.getScriptCache().put(GET_CACHE_KEY, outStr, GET_CACHE_TTL_SEC);
-      } catch (ignore) {}
-    }
+    writeGetCache(outStr);
 
     return ContentService
       .createTextOutput(outStr)
@@ -2247,9 +2372,10 @@ function normalizeDateText(val, fallbackDate) {
     return ('0' + iso[3]).slice(-2) + '/' + ('0' + iso[2]).slice(-2) + '/' + iso[1];
   }
 
-  const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
   if (dmy) {
-    return ('0' + dmy[1]).slice(-2) + '/' + ('0' + dmy[2]).slice(-2) + '/' + dmy[3];
+    const yr = dmy[3].length === 2 ? ('20' + dmy[3]) : dmy[3];
+    return ('0' + dmy[1]).slice(-2) + '/' + ('0' + dmy[2]).slice(-2) + '/' + yr;
   }
 
   return s;
@@ -2270,27 +2396,98 @@ function findSheetByNameInsensitive(ss, targetName) {
 }
 
 /**
- * Kesan automatik sama ada tab sasaran sudah menggunakan skema V4.0 (24 lajur A–X)
- * atau masih dalam format legasi V3.0 (10 lajur untuk Rekod App).
+ * Kesan automatik skema tab sasaran dengan mengimbas hingga 5 baris pertama:
+ * - 'V4'     : Skema Seragam V4.0 (24 lajur A–X)
+ * - 'AO_V3'  : Article Out legasi V3.0 (header biasanya di baris 3, 13–16 lajur A–P)
+ * - 'APP_V3' : Rekod App legasi V3.0 (10 lajur A–J)
  */
-function isUniformV4Sheet(sh) {
-  if (!sh || sh.getLastRow() === 0) return true; // Tab baharu terus guna V4.0
-  const maxCols = Math.min(24, Math.max(1, sh.getLastColumn()));
-  const hdrs = sh.getRange(1, 1, 1, maxCols).getDisplayValues()[0].map(function(h) {
-    return String(h || '').trim().toLowerCase().replace(/\s+/g, ' ');
-  });
+function detectSheetSchema(sh, isAO) {
+  if (!sh) return { mode: 'V4', headerRow: 1, numCols: 24 };
+  const lastRow = sh.getLastRow();
+  if (lastRow === 0) return { mode: 'V4', headerRow: 1, numCols: 24 };
+
+  const lastCol = Math.max(1, sh.getLastColumn());
+  const scanRows = Math.min(5, lastRow);
+  const maxCols = Math.min(24, lastCol);
+  const grid = sh.getRange(1, 1, scanRows, maxCols).getDisplayValues();
+
+  const normCell = function(h) {
+    return String(h || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/\s+/g, ' ');
+  };
+
+  let detectedHeaderRow = 0;
+  let hdrs = [];
+
+  for (let i = 0; i &lt; grid.length; i++) {
+    const rowNorm = grid[i].map(normCell);
+    const hasArt = rowNorm.some(function(h) {
+      return h === 'article' || h === 'grade / article' || h === 'article / grade';
+    });
+    const hasCodeOrCap = rowNorm.some(function(h) {
+      return h === 'item code' || h === 'code' ||
+        h.indexOf('lori') !== -1 || h.indexOf('tan') !== -1 ||
+        h.indexOf('kontena') !== -1 || h.indexOf("20'") !== -1 || h.indexOf("40'") !== -1;
+    });
+    if (hasArt &amp;&amp; hasCodeOrCap) {
+      detectedHeaderRow = i + 1;
+      hdrs = rowNorm;
+      break;
+    }
+  }
+
+  if (!detectedHeaderRow) {
+    hdrs = grid[0].map(normCell);
+  }
+
+  const hasColGLorry = hdrs.length &gt; 6 &amp;&amp; (hdrs[6].indexOf('lori') !== -1 || hdrs[6] === '1t');
   const hasColNCont20 = hdrs.length &gt; 13 &amp;&amp; (hdrs[13].indexOf('kontena') !== -1 || hdrs[13].indexOf("20'") !== -1);
   const hasColPRecId = hdrs.length &gt; 15 &amp;&amp; hdrs[15].indexOf('record') !== -1;
-  const hasColGLorry = hdrs.length &gt; 6 &amp;&amp; (hdrs[6].indexOf('lori') !== -1 || hdrs[6] === '1t');
-  return hasColNCont20 || hasColPRecId || hasColGLorry || hdrs.length &gt;= 16;
+  const hasV4ExtraCols = hdrs.slice(16).some(function(h) {
+    return h.indexOf('susunan') !== -1 || h.indexOf('length') !== -1 ||
+      h.indexOf('width') !== -1 || h.indexOf('high') !== -1 ||
+      h.indexOf('height') !== -1 || h.indexOf('mass') !== -1 ||
+      h.indexOf('gsm') !== -1 || h === 'status' || h === 'category' || h === 'kategori';
+  });
+  const hasV4Signal = hasColGLorry || hasColNCont20 || hasColPRecId || hasV4ExtraCols;
+
+  if (isAO) {
+    const isAoV4 = (detectedHeaderRow === 1 &amp;&amp; (hasV4Signal || lastCol &gt;= 17)) ||
+      (detectedHeaderRow &gt; 0 &amp;&amp; lastCol &gt;= 17 &amp;&amp; hasV4ExtraCols);
+    if (isAoV4) {
+      return { mode: 'V4', headerRow: detectedHeaderRow || 1, numCols: 24 };
+    }
+    // Jangan sekali-kali jatuh ke APP_V3 (10 lajur Rekod App) untuk Article Out!
+    return { mode: 'AO_V3', headerRow: detectedHeaderRow || 3, numCols: 16 };
+  }
+
+  if (hasV4Signal || lastCol &gt;= 16) {
+    return { mode: 'V4', headerRow: detectedHeaderRow || 1, numCols: 24 };
+  }
+  return { mode: 'APP_V3', headerRow: detectedHeaderRow || 1, numCols: 10 };
+}
+
+function isUniformV4Sheet(sh) {
+  return detectSheetSchema(sh, false).mode === 'V4';
+}
+
+function writeBatchBlock(sh, startRow, rowsMatrix, numCols) {
+  const rowCount = rowsMatrix.length;
+  if (!rowCount) return;
+  sh.getRange(startRow, 1, rowCount, 1).setNumberFormat('@');
+  if (numCols &gt;= 16) {
+    sh.getRange(startRow, 16, rowCount, 1).setNumberFormat('@');
+  } else if (numCols === 10) {
+    sh.getRange(startRow, 10, rowCount, 1).setNumberFormat('@');
+  }
+  sh.getRange(startRow, 1, rowCount, numCols).setValues(rowsMatrix);
 }
 
 function writeRowWithTextDate(sh, rowIndex, rowValues) {
-  sh.getRange(rowIndex, 1).setNumberFormat('@');
-  if (rowValues.length &gt;= 16) {
-    sh.getRange(rowIndex, 16).setNumberFormat('@');
-  }
-  sh.getRange(rowIndex, 1, 1, rowValues.length).setValues([rowValues]);
+  writeBatchBlock(sh, rowIndex, [rowValues], rowValues.length);
 }
 
 function buildTotalWeightFormula(rowIndex) {
@@ -2301,24 +2498,13 @@ function buildTotalWeightFormula(rowIndex) {
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
+  let hasLock = false;
   try {
-    lock.waitLock(15000);
-
     const raw = (e &amp;&amp; e.postData &amp;&amp; e.postData.contents) ? e.postData.contents : '{}';
     const payload = JSON.parse(raw);
 
     if (!isOriginAllowed(e, payload)) {
       return jsonResponse({ ok: false, error: 'Akses ditolak: Origin tidak dibenarkan.' });
-    }
-
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const staffName = payload.staffName || payload.nama || payload.editor || payload.name || '';
-    const staffCode = payload.staffCode || payload.code || payload.pin || '';
-    const appSource = String(payload.appSource || 'WEB').trim().toUpperCase().slice(0, 20);
-
-    const auth = verifyStaffCredentials(ss, staffName, staffCode);
-    if (!auth.ok) {
-      return jsonResponse({ ok: false, authError: true, error: auth.error });
     }
 
     const records = Array.isArray(payload.records)
@@ -2329,52 +2515,98 @@ function doPost(e) {
       return jsonResponse({ ok: false, error: 'Tiada rekod diterima dalam permintaan.' });
     }
 
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const staffName = payload.staffName || payload.nama || payload.editor || payload.name || '';
+    const staffCode = payload.staffCode || payload.code || payload.pin || '';
+    const appSource = String(payload.appSource || 'WEB').trim().toUpperCase().slice(0, 20);
+
+    // Pengesahan staf dibuat SEBELUM memperoleh ScriptLock supaya permintaan tidak sah tidak menyekat staf lain
+    const auth = verifyStaffCredentials(ss, staffName, staffCode);
+    if (!auth.ok) {
+      return jsonResponse({ ok: false, authError: true, error: auth.error });
+    }
+
+    lock.waitLock(15000);
+    hasLock = true;
+
     const tz = Session.getScriptTimeZone() || 'Asia/Kuala_Lumpur';
     const now = new Date();
     const todayDate = Utilities.formatDate(now, tz, 'dd/MM/yyyy');
     const timeStr = Utilities.formatDate(now, tz, 'HH:mm:ss');
+
     let savedCount = 0;
     const savedIds = [];
     const skipped = [];
-    const sheetCache = {};
+    const auditRows = [];
+    const targetStates = {};
+    const sheetsByLowerName = {};
 
-    function getSheetIndex(sh, isAO, useV4) {
-      const cacheKey = sh.getName() + '::' + (useV4 ? 'V4' : 'V3') + '::' + (isAO ? 'AO' : 'APP');
-      if (sheetCache[cacheKey]) return sheetCache[cacheKey];
+    ss.getSheets().forEach(function(sheetObj) {
+      const key = sheetObj.getName().trim().toLowerCase();
+      if (!sheetsByLowerName[key]) sheetsByLowerName[key] = sheetObj;
+    });
 
-      const minCols = useV4 ? 24 : (isAO ? 16 : 10);
+    function getTargetState(targetSheetName, isAO) {
+      if (targetStates[targetSheetName]) return targetStates[targetSheetName];
+
+      const lowerKey = targetSheetName.trim().toLowerCase();
+      let sh = sheetsByLowerName[lowerKey] || null;
+      if (!sh) {
+        sh = ss.insertSheet(targetSheetName);
+        sheetsByLowerName[lowerKey] = sh;
+      }
+
       const lastRow = sh.getLastRow();
       const byId = {};
       const bySig = {};
+      let needsHeader = false;
+      let schema;
 
-      if (lastRow &gt; 1) {
-        const numCols = Math.max(sh.getLastColumn(), minCols);
-        const existing = sh.getRange(2, 1, lastRow - 1, numCols).getDisplayValues();
-        for (let i = 0; i &lt; existing.length; i++) {
-          const rowNum = i + 2;
-          if (useV4 || isAO) {
-            const exId = String(existing[i][15] || '').trim();
-            const exDate = normalizeDateText(existing[i][0], '');
-            const exSig = isAO
-              ? cleanKey([
-                  exDate, existing[i][1], existing[i][2], existing[i][3],
-                  existing[i][6], existing[i][7], existing[i][8], existing[i][9], existing[i][10], existing[i][11]
-                ])
-              : cleanKey([existing[i][1], existing[i][2], existing[i][3]]);
-            if (exId &amp;&amp; !byId[exId]) byId[exId] = rowNum;
-            if (exSig &amp;&amp; !bySig[exSig]) bySig[exSig] = rowNum;
-          } else {
-            const exId = String(existing[i][9] || '').trim();
-            const exKey = cleanKey([existing[i][1], existing[i][2], existing[i][3]]);
-            if (exId &amp;&amp; !byId[exId]) byId[exId] = rowNum;
-            if (exKey &amp;&amp; !bySig[exKey]) bySig[exKey] = rowNum;
+      if (lastRow === 0) {
+        needsHeader = true;
+        schema = { mode: 'V4', headerRow: 1, numCols: 24 };
+      } else {
+        schema = detectSheetSchema(sh, isAO);
+        const startDataRow = schema.headerRow + 1;
+        if (lastRow &gt;= startDataRow) {
+          const readCols = Math.max(sh.getLastColumn(), schema.numCols);
+          const existing = sh.getRange(startDataRow, 1, lastRow - startDataRow + 1, readCols).getDisplayValues();
+          for (let i = 0; i &lt; existing.length; i++) {
+            const rowNum = startDataRow + i;
+            if (schema.mode === 'V4' || schema.mode === 'AO_V3') {
+              const exId = String(existing[i][15] || '').trim();
+              const exDate = normalizeDateText(existing[i][0], '');
+              const exSig = isAO
+                ? cleanKey([
+                    exDate, existing[i][1], existing[i][2], existing[i][3],
+                    existing[i][6], existing[i][7], existing[i][8], existing[i][9], existing[i][10], existing[i][11]
+                  ])
+                : cleanKey([existing[i][1], existing[i][2], existing[i][3]]);
+              if (exId &amp;&amp; !byId[exId]) byId[exId] = rowNum;
+              if (exSig &amp;&amp; !bySig[exSig]) bySig[exSig] = rowNum;
+            } else {
+              const exId = String(existing[i][9] || '').trim();
+              const exKey = cleanKey([existing[i][1], existing[i][2], existing[i][3]]);
+              if (exId &amp;&amp; !byId[exId]) byId[exId] = rowNum;
+              if (exKey &amp;&amp; !bySig[exKey]) bySig[exKey] = rowNum;
+            }
           }
         }
       }
 
-      const idx = { lastRow: lastRow, byId: byId, bySig: bySig };
-      sheetCache[cacheKey] = idx;
-      return idx;
+      const appendStartRow = needsHeader ? 2 : (Math.max(lastRow, schema.headerRow) + 1);
+      const state = {
+        sh: sh,
+        schema: schema,
+        needsHeader: needsHeader,
+        appendStartRow: appendStartRow,
+        nextAppendRow: appendStartRow,
+        pendingAppends: [],
+        pendingUpdates: {},
+        idx: { byId: byId, bySig: bySig }
+      };
+      targetStates[targetSheetName] = state;
+      return state;
     }
 
     records.forEach(function(rec, recIdx) {
@@ -2384,12 +2616,6 @@ function doPost(e) {
 
       // Allowlist tab sasaran: hanya "Article Out" atau "Rekod App"
       const targetSheetName = isAO ? 'Article Out' : 'Rekod App';
-      const sh = findSheetByNameInsensitive(ss, targetSheetName) || ss.insertSheet(targetSheetName);
-
-      if (!sh) {
-        skipped.push({ index: recIdx, reason: 'Helaian sasaran tidak ditemui: ' + rawTab });
-        return;
-      }
 
       const dateVal = normalizeDateText(rec.update || rec.loadingTime, todayDate);
       const article = (rec.article || '').toString().trim();
@@ -2406,13 +2632,13 @@ function doPost(e) {
         return;
       }
 
-      if (sh.getLastRow() === 0) {
-        sh.appendRow(MASTER_HEADERS_V4);
-      }
+      const state = getTargetState(targetSheetName, isAO);
+      const mode = state.schema.mode;
+      let sig = '';
+      let rowValues;
+      let writeRow;
 
-      const useV4 = isUniformV4Sheet(sh);
-
-      if (useV4) {
+      if (mode === 'V4' || mode === 'AO_V3') {
         const t = rec.trucks || {};
         const t1 = pickTruckVal(rec.t1, t.t1);
         const t3 = pickTruckVal(rec.t3, t.t3);
@@ -2423,75 +2649,131 @@ function doPost(e) {
 
         const c20 = toNumOrBlank(rec.c20);
         const c40 = toNumOrBlank(rec.c40);
-        const sus40 = (rec.susunan40 || '').toString().trim();
-        const sus20 = (rec.susunan20 || '').toString().trim();
-        const lenM = toNumOrBlank(rec.L !== undefined ? rec.L : rec.length);
-        const widM = toNumOrBlank(rec.W !== undefined ? rec.W : rec.width);
-        const highM = toNumOrBlank(rec.H !== undefined ? rec.H : rec.height);
-        const massVal = toNumOrBlank(rec.mass);
-        const isBase = dateVal.toLowerCase() === 'muatan asas';
-        const statusVal = (rec.status || '').toString().trim() || (isBase ? 'Muatan Asas' : 'Bacaan Sebenar');
-        const categoryVal = (rec.category || '').toString().trim() || targetSheetName;
 
-        const idx = getSheetIndex(sh, isAO, true);
-        const newSig = isAO
+        sig = isAO
           ? cleanKey([dateVal, article, code, size, t1, t3, t5, t10, tr20, tr40])
           : cleanKey([article, code, size]);
-        const targetRow = (recId &amp;&amp; idx.byId[recId]) ? idx.byId[recId] : (newSig &amp;&amp; idx.bySig[newSig] ? idx.bySig[newSig] : -1);
+        const targetRow = (recId &amp;&amp; state.idx.byId[recId])
+          ? state.idx.byId[recId]
+          : (sig &amp;&amp; state.idx.bySig[sig] ? state.idx.bySig[sig] : -1);
 
-        let writeRow;
         if (targetRow !== -1) {
           writeRow = targetRow;
         } else {
-          idx.lastRow = Math.max(idx.lastRow, sh.getLastRow()) + 1;
-          writeRow = idx.lastRow;
+          writeRow = state.nextAppendRow;
+          state.nextAppendRow += 1;
         }
 
         const totalWeightFormula = buildTotalWeightFormula(writeRow);
 
-        const rowValuesV4 = [
-          dateVal, article, code, size, gw, totalWeightFormula,
-          t1, t3, t5, t10, tr20, tr40,
-          note, c20, c40, recId,
-          sus40, sus20, lenM, widM, highM,
-          massVal, statusVal, categoryVal
-        ];
+        if (mode === 'V4') {
+          const sus40 = (rec.susunan40 || '').toString().trim();
+          const sus20 = (rec.susunan20 || '').toString().trim();
+          const lenM = toNumOrBlank(rec.L !== undefined ? rec.L : rec.length);
+          const widM = toNumOrBlank(rec.W !== undefined ? rec.W : rec.width);
+          const highM = toNumOrBlank(rec.H !== undefined ? rec.H : rec.height);
+          const massVal = toNumOrBlank(rec.mass);
+          const isBase = dateVal.toLowerCase() === 'muatan asas';
+          const statusVal = (rec.status || '').toString().trim() || (isBase ? 'Muatan Asas' : 'Bacaan Sebenar');
+          const categoryVal = (rec.category || '').toString().trim() || targetSheetName;
 
-        writeRowWithTextDate(sh, writeRow, rowValuesV4);
-        if (recId) idx.byId[recId] = writeRow;
-        if (newSig) idx.bySig[newSig] = writeRow;
+          rowValues = [
+            dateVal, article, code, size, gw, totalWeightFormula,
+            t1, t3, t5, t10, tr20, tr40,
+            note, c20, c40, recId,
+            sus40, sus20, lenM, widM, highM,
+            massVal, statusVal, categoryVal
+          ];
+        } else {
+          // AO_V3: 16 lajur A–P untuk Article Out legasi V3.0
+          rowValues = [
+            dateVal, article, code, size, gw, totalWeightFormula,
+            t1, t3, t5, t10, tr20, tr40,
+            note, c20, c40, recId
+          ];
+        }
       } else {
-        // Fallback legasi V3.0 untuk Rekod App (10 lajur A–J) jika belum dinaik taraf
+        // APP_V3: fallback legasi V3.0 untuk Rekod App (10 lajur A–J)
         const sus40 = (rec.susunan40 || '').toString().trim();
-        const rowValuesV3 = [
+        sig = cleanKey([article, code, size]);
+        const targetRow = (recId &amp;&amp; state.idx.byId[recId])
+          ? state.idx.byId[recId]
+          : (sig &amp;&amp; state.idx.bySig[sig] ? state.idx.bySig[sig] : -1);
+
+        if (targetRow !== -1) {
+          writeRow = targetRow;
+        } else {
+          writeRow = state.nextAppendRow;
+          state.nextAppendRow += 1;
+        }
+
+        rowValues = [
           dateVal, article, code, size, gw,
           toNumOrBlank(rec.c20), toNumOrBlank(rec.c40),
           sus40, note, recId
         ];
-
-        const idx = getSheetIndex(sh, false, false);
-        const newKey = cleanKey([article, code, size]);
-        const targetRow = (recId &amp;&amp; idx.byId[recId]) ? idx.byId[recId] : (newKey &amp;&amp; idx.bySig[newKey] ? idx.bySig[newKey] : -1);
-
-        let writeRow;
-        if (targetRow !== -1) {
-          writeRow = targetRow;
-        } else {
-          idx.lastRow = Math.max(idx.lastRow, sh.getLastRow()) + 1;
-          writeRow = idx.lastRow;
-        }
-        writeRowWithTextDate(sh, writeRow, rowValuesV3);
-        if (recId) idx.byId[recId] = writeRow;
-        if (newKey) idx.bySig[newKey] = writeRow;
       }
 
-      appendAuditLog(ss, dateVal, timeStr, recId, targetSheetName, article, code, auth.actor, appSource);
+      if (writeRow &gt;= state.appendStartRow) {
+        state.pendingAppends[writeRow - state.appendStartRow] = rowValues;
+      } else {
+        state.pendingUpdates[writeRow] = rowValues;
+      }
+
+      if (recId) state.idx.byId[recId] = writeRow;
+      if (sig) state.idx.bySig[sig] = writeRow;
+
+      auditRows.push([dateVal, timeStr, recId, targetSheetName, article, code, auth.actor, appSource]);
       savedCount++;
       if (recId) savedIds.push(recId);
     });
 
-    SpreadsheetApp.flush();
-    clearGetCache();
+    // Tulis semua perubahan secara batch mengikut tab sasaran
+    Object.keys(targetStates).forEach(function(sheetName) {
+      const state = targetStates[sheetName];
+      const sh = state.sh;
+      const numCols = state.schema.numCols;
+
+      if (state.needsHeader) {
+        if (state.pendingAppends.length &gt; 0) {
+          sh.getRange(2, 1, state.pendingAppends.length, 1).setNumberFormat('@');
+          sh.getRange(2, 16, state.pendingAppends.length, 1).setNumberFormat('@');
+          const allRows = [MASTER_HEADERS_V4].concat(state.pendingAppends);
+          sh.getRange(1, 1, allRows.length, MASTER_HEADERS_V4.length).setValues(allRows);
+        } else {
+          sh.getRange(1, 1, 1, MASTER_HEADERS_V4.length).setValues([MASTER_HEADERS_V4]);
+        }
+      } else if (state.pendingAppends.length &gt; 0) {
+        writeBatchBlock(sh, state.appendStartRow, state.pendingAppends, numCols);
+      }
+
+      const updateRowNums = Object.keys(state.pendingUpdates)
+        .map(Number)
+        .sort(function(a, b) { return a - b; });
+
+      if (updateRowNums.length &gt; 0) {
+        let blockStart = updateRowNums[0];
+        let blockMatrix = [state.pendingUpdates[blockStart]];
+
+        for (let i = 1; i &lt; updateRowNums.length; i++) {
+          const rNum = updateRowNums[i];
+          if (rNum === updateRowNums[i - 1] + 1) {
+            blockMatrix.push(state.pendingUpdates[rNum]);
+          } else {
+            writeBatchBlock(sh, blockStart, blockMatrix, numCols);
+            blockStart = rNum;
+            blockMatrix = [state.pendingUpdates[rNum]];
+          }
+        }
+        writeBatchBlock(sh, blockStart, blockMatrix, numCols);
+      }
+    });
+
+    if (savedCount &gt; 0) {
+      appendAuditLogsBatch(ss, auditRows, sheetsByLowerName);
+      SpreadsheetApp.flush();
+      clearGetCache();
+    }
 
     if (savedCount === 0) {
       return jsonResponse({
@@ -2505,7 +2787,9 @@ function doPost(e) {
   } catch (err) {
     return jsonResponse({ ok: false, error: err.message });
   } finally {
-    try { lock.releaseLock(); } catch (ignore) {}
+    if (hasLock) {
+      try { lock.releaseLock(); } catch (ignore) {}
+    }
   }
 }</textarea>
  </details>
@@ -2763,6 +3047,7 @@ const APPS_SCRIPT_URL_KEY = 'solmax_v40_apps_script_url';
 const STAFF_NAME_KEY = 'solmax_v7_staff_name';
 const STAFF_CODE_KEY = 'solmax_v7_staff_code';
 let isCustomSaveBusy = false;
+let isPushingManual = false;
 function getSavedStaffName() { return (localStorage.getItem(STAFF_NAME_KEY) || '').trim(); }
 function getSavedStaffCode() { return (sessionStorage.getItem(STAFF_CODE_KEY) || '').trim(); }
 const APP_TIMEZONE = 'Asia/Kuala_Lumpur';
@@ -2857,14 +3142,6 @@ const TRUCK_WEIGHT_LIMITS_KG = {
  t10: 10000,
  tr20: 15000,
  tr40: 24000
-};
-
-// Piawaian & Peraturan Gudang Solmax Senawang (V7.0)
-const WAREHOUSE_STANDARDS = {
- rollBaseWidths: { KE: '4m', ENM: '4.5m', PET: '5m' },
- plasticPalletBase: '1.1m x 1.1m',
- pvdPallet: { rollsPerPallet: 22, heightM: 2.2, maxLorry40Pallets: 20, maxLorry40Rolls: 440 },
- fabPalletNote: 'Pallet plastik 1.1m x 1.1m; ketinggian dan kuantiti per pallet berbeza-beza walaupun item yang sama (rujuk spesifikasi pesanan).'
 };
 
 const SHEETS_LIST = [
@@ -3088,12 +3365,12 @@ const SEED_ARTICLE_OUT = [
 
 let baseArticleOutRecords = [];
 let articleOutRecords = [];
-let activePlanCont = '40';
 let activeCatSheet = 'ALL';
 let activeKombFilter = 'ALL';
 let gabunganList = [{ key: '', itemRef: null, qty: 20 }, { key: '', itemRef: null, qty: 15 }];
 let campuranList = [{ key: '', itemRef: null, qty: 20 }, { key: '', itemRef: null, qty: 10 }];
 let isSyncing = false;
+let pendingSyncNotify = null;
 
 function getAppsScriptUrl() {
  const saved = localStorage.getItem(APPS_SCRIPT_URL_KEY);
@@ -3132,18 +3409,27 @@ function copyAppsScriptCode() {
  if (ta) copyText(ta.value);
 }
 
+function safeSetItem(key, val) {
+ try {
+ localStorage.setItem(key, val);
+ return true;
+ } catch (e) {
+ return false;
+ }
+}
+
 function saveAppsScriptUrl() {
  const val = (document.getElementById('appsScriptUrlInput').value || '').trim();
  if (val && !val.startsWith('https://script.google.com/')) {
  showToast('URL mesti bermula dengan https://script.google.com/...');
  return;
  }
- localStorage.setItem(APPS_SCRIPT_URL_KEY, val);
+ safeSetItem(APPS_SCRIPT_URL_KEY, val);
  const nEl = document.getElementById('apiStaffName');
  const cEl = document.getElementById('apiStaffCode');
  if (nEl) {
   const nm = str(nEl.value).toUpperCase();
-  if (nm) localStorage.setItem(STAFF_NAME_KEY, nm);
+  if (nm) safeSetItem(STAFF_NAME_KEY, nm);
   else localStorage.removeItem(STAFF_NAME_KEY);
  }
  if (cEl) {
@@ -3187,7 +3473,7 @@ async function pushRecordsToAppsScript(recordsToPush, silent = false, authOverri
  redirect: 'follow',
  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
  body: payloadStr
- }, 15000);
+ }, 25000);
  if (!resp.ok) {
  const errMsg = `HTTP ${resp.status} daripada Apps Script`;
  if (!silent) showToast(`Gagal hantar ke Sheet: ${errMsg}`);
@@ -3226,7 +3512,7 @@ async function pushRecordsToAppsScript(recordsToPush, silent = false, authOverri
  const errMsg = (typeof navigator !== 'undefined' && navigator.onLine === false)
  ? 'Peranti berada dalam mod Offline'
  : (e && e.name === 'AbortError'
- ? 'Timeout sambungan (>15s)'
+ ? 'Timeout sambungan (>25s)'
  : (str(e && e.message) || 'Sambungan gagal / disekat CORS'));
  if (!silent) showToast(`Gagal hantar: ${errMsg.slice(0, 55)}`);
  return { ok: false, authError: false, count: 0, ids: [], skipped: [], error: errMsg };
@@ -3234,6 +3520,7 @@ async function pushRecordsToAppsScript(recordsToPush, silent = false, authOverri
 }
 
 async function pushManualRecordsToSheet() {
+ if (isPushingManual) return;
  if (customRecords.length === 0) {
  showToast('Tiada rekod manual untuk dihantar.');
  return;
@@ -3248,8 +3535,6 @@ async function pushManualRecordsToSheet() {
  else if (cEl) cEl.focus();
  return;
  }
- localStorage.setItem(STAFF_NAME_KEY, staffName);
- sessionStorage.setItem(STAFF_CODE_KEY, staffCode);
 
  let idsPatched = false;
  customRecords = customRecords.map(r => {
@@ -3259,10 +3544,28 @@ async function pushManualRecordsToSheet() {
  return { ...r, id: generateCustomRecordId(prefix) };
  });
  if (idsPatched) {
- localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRecords));
+ safeSetItem(CUSTOM_KEY, JSON.stringify(customRecords));
  }
 
- const res = await pushRecordsToAppsScript(customRecords, false, { staffName, staffCode });
+ const unsynced = customRecords.filter(r => r && !r.syncedToSheet);
+ if (unsynced.length === 0) {
+ showToast('Semua rekod manual sudah dihantar ke Google Sheets.');
+ return;
+ }
+
+ safeSetItem(STAFF_NAME_KEY, staffName);
+ sessionStorage.setItem(STAFF_CODE_KEY, staffCode);
+
+ const pushBtn = document.getElementById('btnPushManualRecords');
+ const origPushHtml = pushBtn ? pushBtn.innerHTML : '';
+ isPushingManual = true;
+ if (pushBtn) {
+ pushBtn.disabled = true;
+ pushBtn.textContent = 'Menghantar...';
+ }
+
+ try {
+ const res = await pushRecordsToAppsScript(unsynced, false, { staffName, staffCode });
  if (!res.ok) {
  if (res.authError) {
  sessionStorage.removeItem(STAFF_CODE_KEY);
@@ -3274,12 +3577,14 @@ async function pushManualRecordsToSheet() {
  const confirmedIds = new Set(res.ids);
  const skippedIds = new Set(
  res.skipped
- .map(s => (customRecords[s.index] ? customRecords[s.index].id : ''))
+ .map(s => (unsynced[s.index] ? unsynced[s.index].id : ''))
  .filter(Boolean)
  );
+ const unsyncedIdSet = new Set(unsynced.map(r => r.id));
  const allConfirmedNoIds = res.ids.length === 0 && res.count > 0 && res.skipped.length === 0;
 
  customRecords = customRecords.map(r => {
+ if (!unsyncedIdSet.has(r.id)) return r;
  if (confirmedIds.has(r.id) || allConfirmedNoIds) {
  return { ...r, syncedToSheet: true };
  }
@@ -3288,10 +3593,17 @@ async function pushManualRecordsToSheet() {
  }
  return r;
  });
- localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRecords));
+ safeSetItem(CUSTOM_KEY, JSON.stringify(customRecords));
  invalidateCatalogCache();
  rebuildArticleOutRecords();
  refreshAllViews();
+ } finally {
+ isPushingManual = false;
+ if (pushBtn) {
+ pushBtn.disabled = false;
+ pushBtn.innerHTML = origPushHtml;
+ }
+ }
 }
 
 let _allCatCache = null;
@@ -3330,34 +3642,56 @@ function isCatalogCacheFresh() {
 function getAllCatalogRecords() {
  if (isCatalogCacheFresh()) return _allCatCache;
 
- const localAppKeys = new Set(
- customRecords
- .filter(r => (r.targetTab || 'Rekod App') !== 'Article Out')
- .map(r => `${str(r.article).toLowerCase()}|${str(r.code).toLowerCase()}|${str(r.size).toLowerCase()}`)
- );
- const localAoIds = new Set(
- customRecords
- .filter(r => r.targetTab === 'Article Out' && r.id)
- .map(r => str(r.id))
- );
- const localAoSigs = new Set(
- customRecords
- .filter(r => r.targetTab === 'Article Out')
- .map(r => buildArticleOutSignature(r))
- );
+ const syncedAppKeys = new Set();
+ const syncedAppIds = new Set();
+ const syncedAoIds = new Set();
+ const syncedAoSigs = new Set();
+ baseCatalogRecords.forEach(r => {
+ if (!r) return;
+ if (r.sheet === 'Rekod App') {
+ if (r.id) syncedAppIds.add(str(r.id));
+ syncedAppKeys.add(`${str(r.article).toLowerCase()}|${str(r.code).toLowerCase()}|${str(r.size).toLowerCase()}`);
+ } else if (r.sheet === 'Article Out') {
+ if (r.id) syncedAoIds.add(str(r.id));
+ syncedAoSigs.add(buildArticleOutSignature(r));
+ }
+ });
+
+ const unsyncedAppKeys = new Set();
+ const unsyncedAoIds = new Set();
+ const unsyncedAoSigs = new Set();
+ const visibleCustom = customRecords.filter(r => {
+ if (!r) return false;
+ if (r.targetTab === 'Article Out') {
+ const idHit = r.id && syncedAoIds.has(str(r.id));
+ const sigHit = syncedAoSigs.has(buildArticleOutSignature(r));
+ if (idHit || sigHit) return false;
+ if (!r.syncedToSheet) {
+ if (r.id) unsyncedAoIds.add(str(r.id));
+ unsyncedAoSigs.add(buildArticleOutSignature(r));
+ }
+ return true;
+ }
+ const k = `${str(r.article).toLowerCase()}|${str(r.code).toLowerCase()}|${str(r.size).toLowerCase()}`;
+ const idHit = r.id && syncedAppIds.has(str(r.id));
+ if (idHit || syncedAppKeys.has(k)) return false;
+ if (!r.syncedToSheet) unsyncedAppKeys.add(k);
+ return true;
+ });
+
  const filteredBase = baseCatalogRecords.filter(r => {
  if (typeof isIgnoredSheetV4 === 'function' && isIgnoredSheetV4(r.sheet)) return false;
  if (r.sheet === 'Rekod App') {
  const k = `${str(r.article).toLowerCase()}|${str(r.code).toLowerCase()}|${str(r.size).toLowerCase()}`;
- if (localAppKeys.has(k)) return false;
+ if (unsyncedAppKeys.has(k)) return false;
  } else if (r.sheet === 'Article Out') {
- if (r.id && localAoIds.has(str(r.id))) return false;
- if (localAoSigs.has(buildArticleOutSignature(r))) return false;
+ if (r.id && unsyncedAoIds.has(str(r.id))) return false;
+ if (unsyncedAoSigs.has(buildArticleOutSignature(r))) return false;
  }
  return true;
  });
 
- _allCatCache = [...customRecords, ...filteredBase];
+ _allCatCache = [...visibleCustom, ...filteredBase];
  _allCatBaseRef = baseCatalogRecords;
  _allCatCustRef = customRecords;
  _allCatBaseLen = baseCatalogRecords.length;
@@ -3418,8 +3752,11 @@ function cancelAllSearchDebounces() {
 
 function num(v) {
  if (v === null || v === undefined || v === '' || v === '-') return null;
- if (typeof v === 'number') return isNaN(v) ? null : v;
- const m = String(v).replace(/,/g, '').match(/-?\d+(\.\d+)?/);
+ if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+ const raw = str(v);
+ if (!raw || raw === '-') return null;
+ if (/^\d{1,4}[\/\-]\d{1,2}[\/\-]\d{1,4}(?:T.*)?$/.test(raw)) return null;
+ const m = raw.replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
  return m ? parseFloat(m[0]) : null;
 }
 
@@ -4083,7 +4420,7 @@ function parseRekodAppSheet(rows) {
 function isDateLikeCell(val) {
  const s = str(val);
  if (!s) return false;
- return /^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}$/.test(s) || /^\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}$/.test(s);
+ return /^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}$/.test(s) || /^\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}(?:T.*)?$/.test(s);
 }
 
 function parseArticleOutSheet(rows) {
@@ -4554,7 +4891,6 @@ function parseSheetByName(s, rows) {
  if (s === 'Bentoliner (Internal)' || s === 'GCL (Internal)') return { fab: [], cat: parseBentolinerSheet(rows), ao: [], lk: [] };
  if (s === 'Upcoming SA' || s === 'Upcoming') return { fab: [], cat: parseUpcomingSaSheet(rows), ao: [], lk: [] };
  if (s === 'Rekod App') return { fab: [], cat: parseRekodAppSheet(rows), ao: [], lk: [] };
- if (sLow === 'log kombinasi') return { fab: [], cat: [], ao: [], lk: parseLogKombinasiSheet(rows) };
  if (s === 'Article Out') {
  const aoRows = parseArticleOutSheet(rows);
  return { fab: [], cat: articleOutToCatalogItems(aoRows), ao: aoRows, lk: [] };
@@ -4575,7 +4911,7 @@ async function syncViaAppsScript(force = false) {
  const sep = apiUrl.includes('?') ? '&' : '?';
  const forceParam = force ? '&force=1' : '';
  const originParam = `&origin=${encodeURIComponent(window.location.origin)}`;
- const resp = await fetchWithTimeout(`${apiUrl}${sep}_t=${Date.now()}${forceParam}${originParam}`, { method: 'GET', redirect: 'follow' }, 12000);
+ const resp = await fetchWithTimeout(`${apiUrl}${sep}_t=${Date.now()}${forceParam}${originParam}`, { method: 'GET', redirect: 'follow' }, 25000);
  if (!resp.ok) throw new Error(`HTTP ${resp.status} daripada Apps Script`);
  const data = await resp.json();
  if (!data || !data.ok || !data.sheets) throw new Error('Format JSON Apps Script tidak sah');
@@ -4588,9 +4924,6 @@ async function syncViaAppsScript(force = false) {
  newCat = newCat.concat(parsed.cat);
  if (parsed.ao) newAo = newAo.concat(parsed.ao);
  if (parsed.lk) newLk = newLk.concat(parsed.lk);
- if (s === 'SA (Internal)' && parsed.cat && parsed.cat.length > 0) {
- newAo = newAo.concat(mapSaCatalogToLoriRows(parsed.cat));
- }
  });
  return { newCat, newFab, newAo, newLk, okCount, method: 'Apps Script API' };
 }
@@ -4611,9 +4944,6 @@ function parseWorkbookBuffer(buf, methodLabel) {
  newCat = newCat.concat(parsed.cat);
  if (parsed.ao) newAo = newAo.concat(parsed.ao);
  if (parsed.lk) newLk = newLk.concat(parsed.lk);
- if (s === 'SA (Internal)' && parsed.cat && parsed.cat.length > 0) {
- newAo = newAo.concat(mapSaCatalogToLoriRows(parsed.cat));
- }
  });
  if (newCat.length === 0 && newAo.length === 0 && newLk.length === 0) {
  throw new Error('Fail XLSX dibaca tetapi 0 rekod produk ditemui');
@@ -4688,9 +5018,6 @@ async function syncViaPerSheetFallback() {
  newCat = newCat.concat(parsed.cat);
  if (parsed.ao) newAo = newAo.concat(parsed.ao);
  if (parsed.lk) newLk = newLk.concat(parsed.lk);
- if (s === 'SA (Internal)' && parsed.cat && parsed.cat.length > 0) {
- newAo = newAo.concat(mapSaCatalogToLoriRows(parsed.cat));
- }
  }
  });
  if (okCount > 0 && (newCat.length > 0 || newLk.length > 0)) {
@@ -4700,7 +5027,10 @@ async function syncViaPerSheetFallback() {
 }
 
 async function syncGoogleSheets(notify = false) {
- if (isSyncing) return;
+ if (isSyncing) {
+ pendingSyncNotify = (pendingSyncNotify === true) ? true : Boolean(notify);
+ return;
+ }
  isSyncing = true;
  const syncBtn = document.getElementById('btnSyncNow');
  if (syncBtn) {
@@ -4734,13 +5064,13 @@ async function syncGoogleSheets(notify = false) {
  if (result.newLk && result.newLk.length > 0) logKombinasiRecords = result.newLk;
 
  const nowIso = new Date().toISOString();
- localStorage.setItem(CACHE_KEY, JSON.stringify(baseCatalogRecords));
- localStorage.setItem(FAB_INT_KEY, JSON.stringify(fabInternalRecords));
- localStorage.setItem(ARTICLE_OUT_KEY, JSON.stringify(baseArticleOutRecords));
- localStorage.setItem(LOG_KOMBINASI_KEY, JSON.stringify(logKombinasiRecords));
+ safeSetItem(CACHE_KEY, JSON.stringify(baseCatalogRecords));
+ safeSetItem(FAB_INT_KEY, JSON.stringify(fabInternalRecords));
+ safeSetItem(ARTICLE_OUT_KEY, JSON.stringify(baseArticleOutRecords));
+ safeSetItem(LOG_KOMBINASI_KEY, JSON.stringify(logKombinasiRecords));
  invalidateCatalogCache();
  rebuildArticleOutRecords();
- localStorage.setItem(LAST_SYNC_KEY, nowIso);
+ safeSetItem(LAST_SYNC_KEY, nowIso);
 
  dotEl.classList.remove('err');
  dotEl.classList.add('live');
@@ -4763,6 +5093,11 @@ async function syncGoogleSheets(notify = false) {
  if (syncBtn) {
  syncBtn.disabled = false;
  syncBtn.innerHTML = '&#x21bb; Sync';
+ }
+ if (pendingSyncNotify !== null) {
+ const nextNotify = pendingSyncNotify;
+ pendingSyncNotify = null;
+ syncGoogleSheets(nextNotify);
  }
  }
 }
@@ -4793,9 +5128,6 @@ async function handleManualExcel(ev) {
  newCat = newCat.concat(parsed.cat);
  if (parsed.ao) newAo = newAo.concat(parsed.ao);
  if (parsed.lk) newLk = newLk.concat(parsed.lk);
- if (s === 'SA (Internal)' && parsed.cat && parsed.cat.length > 0) {
- newAo = newAo.concat(mapSaCatalogToLoriRows(parsed.cat));
- }
  });
  if (newCat.length > 0 || newAo.length > 0 || newLk.length > 0) {
  if (newCat.length > 0) baseCatalogRecords = newCat;
@@ -4803,13 +5135,13 @@ async function handleManualExcel(ev) {
  if (newAo.length > 0) baseArticleOutRecords = newAo;
  if (newLk.length > 0) logKombinasiRecords = newLk;
  const nowIso = new Date().toISOString();
- localStorage.setItem(CACHE_KEY, JSON.stringify(baseCatalogRecords));
- localStorage.setItem(FAB_INT_KEY, JSON.stringify(fabInternalRecords));
- localStorage.setItem(ARTICLE_OUT_KEY, JSON.stringify(baseArticleOutRecords));
- localStorage.setItem(LOG_KOMBINASI_KEY, JSON.stringify(logKombinasiRecords));
+ safeSetItem(CACHE_KEY, JSON.stringify(baseCatalogRecords));
+ safeSetItem(FAB_INT_KEY, JSON.stringify(fabInternalRecords));
+ safeSetItem(ARTICLE_OUT_KEY, JSON.stringify(baseArticleOutRecords));
+ safeSetItem(LOG_KOMBINASI_KEY, JSON.stringify(logKombinasiRecords));
  invalidateCatalogCache();
  rebuildArticleOutRecords();
- localStorage.setItem(LAST_SYNC_KEY, nowIso);
+ safeSetItem(LAST_SYNC_KEY, nowIso);
  const dotEl = document.getElementById('syncDot');
  dotEl.classList.remove('err');
  dotEl.classList.add('live');
@@ -7101,7 +7433,7 @@ async function saveCustomRecord() {
  } else {
  customRecords.unshift(recordObj);
  }
- localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRecords));
+ safeSetItem(CUSTOM_KEY, JSON.stringify(customRecords));
  invalidateCatalogCache();
  rebuildArticleOutRecords();
  closeCustomModal();
@@ -7119,7 +7451,7 @@ async function saveCustomRecord() {
  else if (cEl) cEl.focus();
  return;
  }
- localStorage.setItem(STAFF_NAME_KEY, staffName);
+ safeSetItem(STAFF_NAME_KEY, staffName);
  sessionStorage.setItem(STAFF_CODE_KEY, staffCode);
 
  const btn = document.getElementById('btnSaveCustomRecord');
@@ -7166,7 +7498,7 @@ async function saveCustomRecord() {
 
 function deleteCustomRecord(id) {
  customRecords = customRecords.filter(r => r.id !== id);
- localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRecords));
+ safeSetItem(CUSTOM_KEY, JSON.stringify(customRecords));
  invalidateCatalogCache();
  rebuildArticleOutRecords();
  refreshAllViews();
@@ -7294,7 +7626,7 @@ function processImportedJson(rawText) {
  added++;
  }
  });
- localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRecords));
+ safeSetItem(CUSTOM_KEY, JSON.stringify(customRecords));
  invalidateCatalogCache();
  rebuildArticleOutRecords();
  closeBackupModal();
@@ -7404,11 +7736,18 @@ function copyText(txt) {
  openManualCopyModal(textToCopy);
 }
 
+let toastTimerId = null;
+
 function showToast(msg) {
  const t = document.getElementById('toast');
+ if (!t) return;
  t.textContent = msg;
  t.classList.add('show');
- setTimeout(() => t.classList.remove('show'), 2600);
+ clearTimeout(toastTimerId);
+ toastTimerId = setTimeout(() => {
+ t.classList.remove('show');
+ toastTimerId = null;
+ }, 2600);
 }
 
 /* AI Quick Ask V7.0 with Log Kombinasi & Pallet Standards Integration */
@@ -7458,8 +7797,8 @@ function saveAiGeminiKey() {
  showToast('API Key dipadam daripada telefon ini.');
  return;
  }
- localStorage.setItem(AI_GEMINI_KEY_STORAGE, val);
- localStorage.setItem(AI_GEMINI_MODEL_STORAGE, modVal);
+ safeSetItem(AI_GEMINI_KEY_STORAGE, val);
+ safeSetItem(AI_GEMINI_MODEL_STORAGE, modVal);
  updateAiKeyStatusUI();
  showToast('API Key & Model disimpan!');
 }
@@ -7478,7 +7817,7 @@ function getCurrentAnggaranSnapshot() {
  const H = Math.max(0, parseFloat(document.getElementById('inH').value) || 0);
  const rawGwUnit = num(document.getElementById('inGW').value);
  const gwUnit = (rawGwUnit !== null && rawGwUnit > 0) ? rawGwUnit : null;
- const is40 = activePlanCont === '40';
+ const is40 = true;
  const cSpec = is40 ? { L: 12.00, W: 2.28, H: 2.59 } : { L: 6.00, W: 2.28, H: 2.28 };
  const contLabel = is40 ? "40'HC" : "20' Std";
  const pcs40 = document.getElementById('res40Pcs').textContent.trim();
@@ -7536,10 +7875,12 @@ function closeAiQuickDrawer() {
  document.getElementById('aiQuickDrawer').classList.remove('open');
 }
 
-let aiReplyTextsStore = [];
+const MAX_AI_CHAT_MESSAGES = 30;
+const aiReplyTextsStore = new Map();
+let aiReplySeq = 0;
 
 function copyAiReplyByIndex(idx) {
- const txt = aiReplyTextsStore[idx];
+ const txt = aiReplyTextsStore.get(idx);
  if (!txt) { showToast('Tiada teks untuk disalin.'); return; }
  copyText(txt);
 }
@@ -7548,8 +7889,9 @@ function attachAiReplyShareBar(bubbleEl) {
  if (!bubbleEl) return;
  const rawTxt = (bubbleEl.innerText || bubbleEl.textContent || '').trim();
  if (!rawTxt) return;
- const idx = aiReplyTextsStore.length;
- aiReplyTextsStore.push(rawTxt);
+ const idx = ++aiReplySeq;
+ aiReplyTextsStore.set(idx, rawTxt);
+ bubbleEl.dataset.replyId = String(idx);
  const waHref = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(rawTxt);
  const bar = document.createElement('div');
  bar.style.cssText = 'display:flex;gap:6px;margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1;flex-wrap:wrap;';
@@ -7566,6 +7908,13 @@ function appendAiChatBubble(sender, textHtml) {
  div.className = sender === 'user' ? 'ai-msg-user' : 'ai-msg-bot';
  div.innerHTML = textHtml;
  log.appendChild(div);
+ while (log.children.length > MAX_AI_CHAT_MESSAGES && log.firstElementChild) {
+ const old = log.firstElementChild;
+ if (old.dataset && old.dataset.replyId) {
+ aiReplyTextsStore.delete(Number(old.dataset.replyId));
+ }
+ log.removeChild(old);
+ }
  log.scrollTop = log.scrollHeight;
  return div;
 }
