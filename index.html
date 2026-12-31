@@ -13,7 +13,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Logistics Toolbox V7.23 — Logistics Senawang</title>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
 <style>
 :root {
  --navy-dark: #0a2540;
@@ -1467,7 +1466,7 @@ body {
 
  <div class="quick-search-box">
  <div class="qs-input-row">
- <input type="text" id="gabSearch" class="qs-input" placeholder="&#x1F50D; Carian pantas item (cth: GT1000, GX35, KE2300, saiz)..." oninput="renderGabunganRows()" autocomplete="off">
+ <input type="text" id="gabSearch" class="qs-input" placeholder="&#x1F50D; Carian pantas item (cth: GT1000, GX35, KE2300, saiz)..." oninput="debounceSearch('gab', renderGabunganRows)" autocomplete="off">
  <button type="button" id="gabSearchClear" class="qs-clear" onclick="clearGabunganSearch()">&times;</button>
  </div>
  <div class="qs-meta">
@@ -1683,7 +1682,7 @@ body {
 
  <div class="quick-search-box">
  <div class="qs-input-row">
- <input type="text" id="mixSearch" class="qs-input" placeholder="&#x1F50D; Carian pantas item campuran (cth: GT500, GX55, PET400)..." oninput="renderCampuranRows()" autocomplete="off">
+ <input type="text" id="mixSearch" class="qs-input" placeholder="&#x1F50D; Carian pantas item campuran (cth: GT500, GX55, PET400)..." oninput="debounceSearch('mix', renderCampuranRows)" autocomplete="off">
  <button type="button" id="mixSearchClear" class="qs-clear" onclick="clearCampuranSearch()">&times;</button>
  </div>
  <div class="qs-meta">
@@ -1733,7 +1732,7 @@ body {
  Pilih <strong>Article</strong>, <strong>Saiz</strong> (cth: 5.0m x 100m / 140m / 160m) dan masukkan <strong>Kuantiti</strong> untuk mendapatkan <strong>jenis lori cadangan paling sesuai</strong>, rujukan kapasiti <strong>Kontena 20' &amp; 40'HC</strong>, serta semakan had tan.
  </div>
 
- <input type="text" id="loriSearch" class="search-input-box" placeholder="&#x1F50D; Cari Article, Item Code, Saiz atau Note (cth: PET400/50, SFM1000G, KE2300)..." oninput="onLoriSearchInput()" autocomplete="off">
+ <input type="text" id="loriSearch" class="search-input-box" placeholder="&#x1F50D; Cari Article, Item Code, Saiz atau Note (cth: PET400/50, SFM1000G, KE2300)..." oninput="debounceSearch('lori', onLoriSearchInput)" autocomplete="off">
 
  <div class="lori-calc-panel">
  <div class="lori-input-grid" style="grid-template-columns: 1fr 1fr;">
@@ -1811,7 +1810,7 @@ body {
  <strong>Piawaian Saiz &amp; Pallet:</strong> Roll <strong>KE = 4m</strong> &bull; <strong>ENM = 4.5m</strong> &bull; <strong>PET = 5m</strong> &bull; Pallet Plastik <strong>1.1m &times; 1.1m</strong> (PVD: 22 roll/pallet, tinggi 2.2m, max Lori 40' = 20 pallet / 440 roll; FAB: ketinggian &amp; kuantiti ikut pesanan).
  </div>
 
- <input type="text" id="kombSearch" class="search-input-box" placeholder="&#x1F50D; Cari kod produk, kenderaan, saiz atau catatan (cth: PET10050M, TS20, PVD, Lori 40')..." oninput="renderKombinasiTab()" autocomplete="off">
+ <input type="text" id="kombSearch" class="search-input-box" placeholder="&#x1F50D; Cari kod produk, kenderaan, saiz atau catatan (cth: PET10050M, TS20, PVD, Lori 40')..." oninput="debounceSearch('komb', renderKombinasiTab)" autocomplete="off">
 
  <div class="chip-scroll" id="kombChips">
  <button type="button" class="cat-chip active" data-kfilter="ALL" onclick="selectKombFilter('ALL', this)">Semua</button>
@@ -1847,7 +1846,7 @@ body {
  <button type="button" class="btn-secondary-action" onclick="openBackupModal()">&#x1F4E4; Backup / Kongsi WA</button>
  </div>
 
- <input type="text" id="catSearch" class="search-input-box" placeholder="Cari kod item, Miragrid GX, Bentoliner, KE2300, saiz, tarikh..." oninput="renderCatalog()" autocomplete="off">
+ <input type="text" id="catSearch" class="search-input-box" placeholder="Cari kod item, Miragrid GX, Bentoliner, KE2300, saiz, tarikh..." oninput="debounceSearch('cat', renderCatalog)" autocomplete="off">
  <div class="chip-scroll" id="catChips">
  <button type="button" class="cat-chip active" data-sheet="ALL" onclick="selectCatSheet('ALL', this)">Semua</button>
  <button type="button" class="cat-chip" data-sheet="MANUAL" onclick="selectCatSheet('MANUAL', this)">&#x2B50; Rekod Manual (<span id="customChipCount">0</span>)</button>
@@ -1873,8 +1872,8 @@ body {
  <option value="C20_DESC">Kapasiti 20' Tertinggi</option>
  <option value="GW_ASC">Berat GW Paling Ringan</option>
  </select>
- <input type="number" step="0.1" id="catMinW" class="cat-num" placeholder="Lebar Min (m)" oninput="renderCatalog()">
- <input type="number" step="0.1" id="catMinL" class="cat-num" placeholder="Panjang Min (m)" oninput="renderCatalog()">
+ <input type="number" step="0.1" id="catMinW" class="cat-num" placeholder="Lebar Min (m)" oninput="debounceSearch('cat', renderCatalog)">
+ <input type="number" step="0.1" id="catMinL" class="cat-num" placeholder="Panjang Min (m)" oninput="debounceSearch('cat', renderCatalog)">
  </div>
  </div>
  <div id="catalogResults"></div>
@@ -3290,11 +3289,47 @@ async function pushManualRecordsToSheet() {
  return r;
  });
  localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRecords));
+ invalidateCatalogCache();
  rebuildArticleOutRecords();
  refreshAllViews();
 }
 
+let _allCatCache = null;
+let _allCatBaseRef = null, _allCatCustRef = null;
+let _allCatBaseLen = -1, _allCatCustLen = -1;
+let _allCatBaseFirst = null, _allCatCustFirst = null;
+let _effCapIndex = null;
+let _effCapCache = new WeakMap();
+let _validMultiCacheAll = null;
+let _validMultiCacheCont = null;
+
+function invalidateCatalogCache() {
+ _allCatCache = null;
+ _allCatBaseRef = null;
+ _allCatCustRef = null;
+ _allCatBaseLen = -1;
+ _allCatCustLen = -1;
+ _allCatBaseFirst = null;
+ _allCatCustFirst = null;
+ _effCapIndex = null;
+ _effCapCache = new WeakMap();
+ _validMultiCacheAll = null;
+ _validMultiCacheCont = null;
+}
+
+function isCatalogCacheFresh() {
+ return _allCatCache !== null &&
+ _allCatBaseRef === baseCatalogRecords &&
+ _allCatCustRef === customRecords &&
+ _allCatBaseLen === baseCatalogRecords.length &&
+ _allCatCustLen === customRecords.length &&
+ _allCatBaseFirst === baseCatalogRecords[0] &&
+ _allCatCustFirst === customRecords[0];
+}
+
 function getAllCatalogRecords() {
+ if (isCatalogCacheFresh()) return _allCatCache;
+
  const localAppKeys = new Set(
  customRecords
  .filter(r => (r.targetTab || 'Rekod App') !== 'Article Out')
@@ -3321,7 +3356,64 @@ function getAllCatalogRecords() {
  }
  return true;
  });
- return [...customRecords, ...filteredBase];
+
+ _allCatCache = [...customRecords, ...filteredBase];
+ _allCatBaseRef = baseCatalogRecords;
+ _allCatCustRef = customRecords;
+ _allCatBaseLen = baseCatalogRecords.length;
+ _allCatCustLen = customRecords.length;
+ _allCatBaseFirst = baseCatalogRecords[0];
+ _allCatCustFirst = customRecords[0];
+ _effCapIndex = null;
+ _effCapCache = new WeakMap();
+ _validMultiCacheAll = null;
+ _validMultiCacheCont = null;
+ return _allCatCache;
+}
+
+const XLSX_CDN_URL = 'https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js';
+let xlsxLoadPromise = null;
+
+function ensureXlsxLoaded() {
+ if (typeof XLSX !== 'undefined') return Promise.resolve(XLSX);
+ if (xlsxLoadPromise) return xlsxLoadPromise;
+ xlsxLoadPromise = new Promise((resolve, reject) => {
+ const sc = document.createElement('script');
+ sc.src = XLSX_CDN_URL;
+ sc.async = true;
+ sc.crossOrigin = 'anonymous';
+ sc.onload = () => {
+ if (typeof XLSX !== 'undefined') {
+ resolve(XLSX);
+ } else {
+ xlsxLoadPromise = null;
+ reject(new Error('Pustaka Excel gagal dimulakan.'));
+ }
+ };
+ sc.onerror = () => {
+ xlsxLoadPromise = null;
+ reject(new Error('Gagal memuat pustaka Excel (semak sambungan internet).'));
+ };
+ document.head.appendChild(sc);
+ });
+ return xlsxLoadPromise;
+}
+
+const _searchTimers = {};
+
+function debounceSearch(key, fn, delayMs = 160) {
+ clearTimeout(_searchTimers[key]);
+ _searchTimers[key] = setTimeout(() => {
+ delete _searchTimers[key];
+ if (typeof fn === 'function') fn();
+ }, delayMs);
+}
+
+function cancelAllSearchDebounces() {
+ Object.keys(_searchTimers).forEach(k => {
+ clearTimeout(_searchTimers[k]);
+ delete _searchTimers[k];
+ });
 }
 
 function num(v) {
@@ -4091,28 +4183,82 @@ function parseArticleOutSheet(rows) {
  return out;
 }
 
-function getEffectiveContainerCap(r) {
- let c20 = (r && r.c20 && r.c20 > 0) ? r.c20 : null;
- let c40 = (r && r.c40 && r.c40 > 0) ? r.c40 : null;
- let gw = (r && r.gw && r.gw > 0) ? r.gw : null;
- let source = (c20 || c40) ? (r.sheet || 'Article Out') : '';
-
- if ((!c20 || !c40 || !gw) && r) {
- const rArtNorm = normMatchToken(r.article);
- const rCodeNorm = normMatchToken(r.code);
- const rSizeNorm = normSizeKey(r.size);
+function getEffectiveCapIndex() {
  const allCat = (typeof getAllCatalogRecords === 'function') ? getAllCatalogRecords() : (Array.isArray(baseCatalogRecords) ? baseCatalogRecords : []);
- const candidates = allCat
- .filter(cat => cat !== r && cat.sheet !== 'Article Out' && ((cat.c20 && cat.c20 > 0) || (cat.c40 && cat.c40 > 0) || (cat.gw && cat.gw > 0)))
+ if (_effCapIndex) return _effCapIndex;
+
+ const sorted = allCat
+ .filter(cat => cat && cat.sheet !== 'Article Out' && ((cat.c20 && cat.c20 > 0) || (cat.c40 && cat.c40 > 0) || (cat.gw && cat.gw > 0)))
  .sort((a, b) => {
  const score = (x) => x.sheet === 'Woven (Internal)' ? 0 : (x.sheet === 'MANUAL' || x.sheet === 'Rekod App' ? 1 : 2);
  return score(a) - score(b);
  });
 
- for (const cat of candidates) {
- const catArtNorm = normMatchToken(cat.article);
- const catCodeNorm = normMatchToken(cat.code);
- const catSizeNorm = normSizeKey(cat.size);
+ const byArt = new Map();
+ const byCodePrefix4 = new Map();
+
+ for (let i = 0; i < sorted.length; i++) {
+ const cat = sorted[i];
+ const artNorm = normMatchToken(cat.article);
+ const codeNorm = normMatchToken(cat.code);
+ const sizeNorm = normSizeKey(cat.size);
+ const entry = { cat, artNorm, codeNorm, sizeNorm, orderIdx: i };
+ if (artNorm) {
+ let arr = byArt.get(artNorm);
+ if (!arr) { arr = []; byArt.set(artNorm, arr); }
+ arr.push(entry);
+ }
+ if (codeNorm.length >= 4) {
+ const p4 = codeNorm.slice(0, 4);
+ let arr = byCodePrefix4.get(p4);
+ if (!arr) { arr = []; byCodePrefix4.set(p4, arr); }
+ arr.push(entry);
+ }
+ }
+
+ _effCapIndex = { byArt, byCodePrefix4 };
+ return _effCapIndex;
+}
+
+function getEffectiveContainerCap(r) {
+ if (!r) return { c20: null, c40: null, gw: null, source: '' };
+ if (typeof getAllCatalogRecords === 'function') getAllCatalogRecords();
+ if (_effCapCache.has(r)) return _effCapCache.get(r);
+
+ let c20 = (r.c20 && r.c20 > 0) ? r.c20 : null;
+ let c40 = (r.c40 && r.c40 > 0) ? r.c40 : null;
+ let gw = (r.gw && r.gw > 0) ? r.gw : null;
+ let source = (c20 || c40) ? (r.sheet || 'Article Out') : '';
+
+ if (!c20 || !c40 || !gw) {
+ const rArtNorm = normMatchToken(r.article);
+ const rCodeNorm = normMatchToken(r.code);
+ const rSizeNorm = normSizeKey(r.size);
+ const idx = getEffectiveCapIndex();
+
+ const artHits = rArtNorm ? (idx.byArt.get(rArtNorm) || []) : [];
+ const codeHits = rCodeNorm.length >= 4 ? (idx.byCodePrefix4.get(rCodeNorm.slice(0, 4)) || []) : [];
+
+ let candidates;
+ if (artHits.length && codeHits.length) {
+ const seen = new Set();
+ candidates = [];
+ for (let i = 0; i < artHits.length; i++) {
+ const e = artHits[i];
+ if (!seen.has(e.orderIdx)) { seen.add(e.orderIdx); candidates.push(e); }
+ }
+ for (let i = 0; i < codeHits.length; i++) {
+ const e = codeHits[i];
+ if (!seen.has(e.orderIdx)) { seen.add(e.orderIdx); candidates.push(e); }
+ }
+ candidates.sort((a, b) => a.orderIdx - b.orderIdx);
+ } else {
+ candidates = artHits.length ? artHits : codeHits;
+ }
+
+ for (let i = 0; i < candidates.length; i++) {
+ const { cat, artNorm: catArtNorm, codeNorm: catCodeNorm, sizeNorm: catSizeNorm } = candidates[i];
+ if (cat === r) continue;
  const artMatch = rArtNorm && catArtNorm && rArtNorm === catArtNorm;
  const codeMatch = rCodeNorm && catCodeNorm && rCodeNorm.length >= 4 && (
  rCodeNorm === catCodeNorm ||
@@ -4129,7 +4275,10 @@ function getEffectiveContainerCap(r) {
  }
  }
  }
- return { c20, c40, gw, source };
+
+ const result = { c20, c40, gw, source };
+ _effCapCache.set(r, result);
+ return result;
 }
 
 function mapSaCatalogToLoriRows(saItems) {
@@ -4473,6 +4622,11 @@ function parseWorkbookBuffer(buf, methodLabel) {
 }
 
 async function syncViaXlsxExport() {
+ try {
+ await ensureXlsxLoaded();
+ } catch (loadErr) {
+ throw new Error('Pustaka SheetJS (XLSX) belum dimuatkan');
+ }
  if (typeof XLSX === 'undefined') {
  throw new Error('Pustaka SheetJS (XLSX) belum dimuatkan');
  }
@@ -4584,6 +4738,7 @@ async function syncGoogleSheets(notify = false) {
  localStorage.setItem(FAB_INT_KEY, JSON.stringify(fabInternalRecords));
  localStorage.setItem(ARTICLE_OUT_KEY, JSON.stringify(baseArticleOutRecords));
  localStorage.setItem(LOG_KOMBINASI_KEY, JSON.stringify(logKombinasiRecords));
+ invalidateCatalogCache();
  rebuildArticleOutRecords();
  localStorage.setItem(LAST_SYNC_KEY, nowIso);
 
@@ -4596,7 +4751,7 @@ async function syncGoogleSheets(notify = false) {
  refreshAllViews();
  if (notify) showToast(`Berjaya sync (${result.method}): ${logKombinasiRecords.length} Log Kombinasi dikemas kini!`);
  } catch (err) {
- loadInitialData();
+ if (!baseCatalogRecords.length) loadInitialData();
  dotEl.classList.remove('live');
  dotEl.classList.add('err');
  const msg = err && err.message ? err.message : String(err);
@@ -4612,12 +4767,19 @@ async function syncGoogleSheets(notify = false) {
  }
 }
 
-function handleManualExcel(ev) {
- const file = ev.target.files[0];
+async function handleManualExcel(ev) {
+ const fileInput = ev && ev.target ? ev.target : null;
+ const file = fileInput && fileInput.files ? fileInput.files[0] : null;
  if (!file) return;
  if (typeof XLSX === 'undefined') {
+ showToast('Memuatkan enjin Excel...');
+ try {
+ await ensureXlsxLoaded();
+ } catch (err) {
  showToast('Pustaka Excel tidak tersedia (Offline).');
+ if (fileInput) fileInput.value = '';
  return;
+ }
  }
  const reader = new FileReader();
  reader.onload = function(e) {
@@ -4645,6 +4807,7 @@ function handleManualExcel(ev) {
  localStorage.setItem(FAB_INT_KEY, JSON.stringify(fabInternalRecords));
  localStorage.setItem(ARTICLE_OUT_KEY, JSON.stringify(baseArticleOutRecords));
  localStorage.setItem(LOG_KOMBINASI_KEY, JSON.stringify(logKombinasiRecords));
+ invalidateCatalogCache();
  rebuildArticleOutRecords();
  localStorage.setItem(LAST_SYNC_KEY, nowIso);
  const dotEl = document.getElementById('syncDot');
@@ -4661,10 +4824,57 @@ function handleManualExcel(ev) {
  } catch (err) {
  showToast('Ralat membaca fail Excel: ' + err.message);
  } finally {
- ev.target.value = '';
+ if (fileInput) fileInput.value = '';
  }
  };
  reader.readAsArrayBuffer(file);
+}
+
+let _aoIndex = null;
+let _aoTruckCapCache = new WeakMap();
+let _aoTruckBadgesCache = new WeakMap();
+let _aoBaselineCache = new WeakMap();
+
+function invalidateAoIndex() {
+ _aoIndex = null;
+ _aoTruckCapCache = new WeakMap();
+ _aoTruckBadgesCache = new WeakMap();
+ _aoBaselineCache = new WeakMap();
+}
+
+function getAoIndex() {
+ if (_aoIndex) return _aoIndex;
+ const byCode = new Map();
+ const byArt = new Map();
+ const baseByArt = new Map();
+
+ for (let i = 0; i < articleOutRecords.length; i++) {
+ const ao = articleOutRecords[i];
+ if (!ao) continue;
+ const codeNorm = normMatchToken(ao.code);
+ const artNorm = normMatchToken(ao.article);
+ const sizeNorm = normSizeKey(ao.size);
+ const entry = { ao, codeNorm, artNorm, sizeNorm };
+
+ if (codeNorm.length >= 4) {
+ let arr = byCode.get(codeNorm);
+ if (!arr) { arr = []; byCode.set(codeNorm, arr); }
+ arr.push(entry);
+ }
+ if (artNorm) {
+ let arr = byArt.get(artNorm);
+ if (!arr) { arr = []; byArt.set(artNorm, arr); }
+ arr.push(entry);
+ if (typeof isMuatanAsasRow === 'function' && isMuatanAsasRow(ao)) {
+ let bArr = baseByArt.get(artNorm);
+ if (!bArr) { bArr = []; baseByArt.set(artNorm, bArr); }
+ bArr.push(entry);
+ }
+ }
+ }
+
+ _aoIndex = { byCode, byArt, baseByArt };
+ return _aoIndex;
 }
 
 function rebuildArticleOutRecords() {
@@ -4726,6 +4936,7 @@ function rebuildArticleOutRecords() {
  }
 
  articleOutRecords = merged;
+ invalidateAoIndex();
 }
 
 function loadInitialData() {
@@ -4747,6 +4958,7 @@ function loadInitialData() {
  baseArticleOutRecords = SEED_ARTICLE_OUT;
  logKombinasiRecords = SEED_LOG_KOMBINASI;
  }
+ invalidateCatalogCache();
  rebuildArticleOutRecords();
  updateApiBadgeUI();
  updateLastSyncDisplay();
@@ -4772,17 +4984,37 @@ function syncDynamicCatChips() {
  });
 }
 
+const _dirtyTabs = new Set(['anggaran', 'gabungan', 'campuran', 'lori', 'kombinasi', 'katalog']);
+const _dirtySelects = new Set(['katalog', 'lori', 'kombinasi']);
+
+function getActiveMainTab() {
+ const activeNav = document.querySelector('.nav-item.active');
+ return activeNav ? activeNav.id.replace('nav-', '') : 'anggaran';
+}
+
+function ensureTabRendered(tabName) {
+ if (_dirtySelects.has(tabName)) {
+ _dirtySelects.delete(tabName);
+ if (tabName === 'katalog') populateCatalogArticles();
+ else if (tabName === 'lori') populateLoriArticles();
+ else if (tabName === 'kombinasi') populateKombinasiVehicles();
+ }
+ if (!_dirtyTabs.has(tabName)) return;
+ _dirtyTabs.delete(tabName);
+ if (tabName === 'anggaran') recalcSizeEstimator();
+ else if (tabName === 'gabungan') renderGabunganRows();
+ else if (tabName === 'campuran') renderCampuranRows();
+ else if (tabName === 'lori') renderLoriSearch();
+ else if (tabName === 'kombinasi') renderKombinasiTab();
+ else if (tabName === 'katalog') renderCatalog();
+}
+
 function refreshAllViews() {
  updateHeaderPill();
  syncDynamicCatChips();
- populateCatalogArticles();
- populateLoriArticles();
- populateKombinasiVehicles();
- recalcSizeEstimator();
- renderCatalog();
- renderLoriSearch();
- renderMultiBuilders();
- renderKombinasiTab();
+ ['anggaran', 'gabungan', 'campuran', 'lori', 'kombinasi', 'katalog'].forEach(t => _dirtyTabs.add(t));
+ ['katalog', 'lori', 'kombinasi'].forEach(t => _dirtySelects.add(t));
+ ensureTabRendered(getActiveMainTab());
 }
 
 function updateHeaderPill() {
@@ -4800,7 +5032,7 @@ function switchMainTab(tabName) {
  const navEl = document.getElementById('nav-' + tabName);
  if (viewEl) viewEl.classList.add('active');
  if (navEl) navEl.classList.add('active');
- if (tabName === 'kombinasi') renderKombinasiTab();
+ ensureTabRendered(tabName);
 }
 
 /* V7.0 Helper: Find matching Log Kombinasi records and open tab with filter */
@@ -4874,6 +5106,7 @@ function selectKombFilter(filterVal, btn) {
 }
 
 function resetKombinasiFilters() {
+ cancelAllSearchDebounces();
  activeKombFilter = 'ALL';
  document.querySelectorAll('#kombChips .cat-chip').forEach(c => {
  c.classList.toggle('active', c.getAttribute('data-kfilter') === 'ALL');
@@ -4888,6 +5121,7 @@ function resetKombinasiFilters() {
 let renderedKombinasiSlice = [];
 
 function renderKombinasiTab() {
+ _dirtyTabs.delete('kombinasi');
  const container = document.getElementById('kombinasiResults');
  const badgeEl = document.getElementById('kombCountBadge');
  if (!container) return;
@@ -5049,6 +5283,7 @@ function applyPreset(L, W, H, btn) {
 }
 
 function recalcSizeEstimator() {
+ _dirtyTabs.delete('anggaran');
  const L = Math.max(0, parseFloat(document.getElementById('inL').value) || 0);
  const W = Math.max(0, parseFloat(document.getElementById('inW').value) || 0);
  const H = Math.max(0, parseFloat(document.getElementById('inH').value) || 0);
@@ -5217,12 +5452,18 @@ function copyAnggaranWA() {
 
 /* Multi-Order & Mixed Simulator */
 function getValidMultiItems(contOnly = false) {
- return getAllCatalogRecords().filter(r => {
+ const catalog = getAllCatalogRecords();
+ if (contOnly && _validMultiCacheCont !== null) return _validMultiCacheCont;
+ if (!contOnly && _validMultiCacheAll !== null) return _validMultiCacheAll;
+ const filtered = catalog.filter(r => {
  const ec = getEffectiveContainerCap(r);
  const hasCont = (ec.c40 && ec.c40 > 0) || (ec.c20 && ec.c20 > 0);
  if (contOnly) return hasCont;
  return hasCont || (r.trucks && Object.values(r.trucks).some(v => v && v > 0));
  });
+ if (contOnly) _validMultiCacheCont = filtered;
+ else _validMultiCacheAll = filtered;
+ return filtered;
 }
 
 function getTruckCapForCatalogItem(item, truckKey) {
@@ -5233,24 +5474,37 @@ function getTruckCapForCatalogItem(item, truckKey) {
  if (item[truckKey] && item[truckKey] > 0) {
  return item[truckKey];
  }
+ let cached = _aoTruckCapCache.get(item);
+ if (cached && Object.prototype.hasOwnProperty.call(cached, truckKey)) {
+ return cached[truckKey];
+ }
+
  const rCodeNorm = normMatchToken(item.code);
  const rArtNorm = normMatchToken(item.article);
  const rSizeNorm = normSizeKey(item.size);
+ const idx = getAoIndex();
+ const codeHits = rCodeNorm.length >= 4 ? (idx.byCode.get(rCodeNorm) || []) : [];
+ const artHits = rArtNorm ? (idx.byArt.get(rArtNorm) || []) : [];
  let best = 0;
- articleOutRecords.forEach(ao => {
- const val = ao.trucks ? ao.trucks[truckKey] : null;
+
+ const checkEntry = (entry) => {
+ const val = entry.ao.trucks ? entry.ao.trucks[truckKey] : null;
  if (!val || val <= 0) return;
- const aoCodeNorm = normMatchToken(ao.code);
- const aoArtNorm = normMatchToken(ao.article);
- const aoSizeNorm = normSizeKey(ao.size);
- const codeMatch = rCodeNorm && aoCodeNorm && rCodeNorm.length >= 4 && rCodeNorm === aoCodeNorm;
- const artMatch = rArtNorm && aoArtNorm && rArtNorm === aoArtNorm;
- const sizeMatch = !rSizeNorm || !aoSizeNorm || rSizeNorm === aoSizeNorm;
+ const codeMatch = rCodeNorm && entry.codeNorm && rCodeNorm.length >= 4 && rCodeNorm === entry.codeNorm;
+ const artMatch = rArtNorm && entry.artNorm && rArtNorm === entry.artNorm;
+ const sizeMatch = !rSizeNorm || !entry.sizeNorm || rSizeNorm === entry.sizeNorm;
  if ((codeMatch || (artMatch && sizeMatch)) && val > best) {
  best = val;
  }
- });
- return best > 0 ? best : null;
+ };
+
+ for (let i = 0; i < codeHits.length; i++) checkEntry(codeHits[i]);
+ for (let i = 0; i < artHits.length; i++) checkEntry(artHits[i]);
+
+ const result = best > 0 ? best : null;
+ if (!cached) { cached = {}; _aoTruckCapCache.set(item, cached); }
+ cached[truckKey] = result;
+ return result;
 }
 
 function filterValidMultiItems(validItems, query) {
@@ -5305,8 +5559,7 @@ function resolveRowItem(row, masterItems, targetMode = 'CONT') {
  return masterItems[0] || null;
 }
 
-function buildFilteredOptionsHtml(masterItems, filteredItems, selectedKey, targetMode = 'CONT') {
- const fmtOpt = (item) => {
+function formatMultiOptionLabel(item, targetMode = 'CONT') {
  const isEst = Boolean(item.isEstimated || (item.status && String(item.status).toLowerCase().includes('anggaran')));
  const tag = isEst ? ' (Anggaran)' : '';
  const labelText = esc(formatItemCodeWithSize(item));
@@ -5318,17 +5571,34 @@ function buildFilteredOptionsHtml(masterItems, filteredItems, selectedKey, targe
  }
  const ec = getEffectiveContainerCap(item);
  return `${labelText}${tag} [40':${ec.c40||'-'} | 20':${ec.c20||'-'}]`;
- };
- const filteredKeys = new Set(filteredItems.map(it => getMultiItemKey(it, targetMode)));
- let html = '';
- const selectedMasterItem = masterItems.find(it => getMultiItemKey(it, targetMode) === selectedKey);
- if (selectedKey && !filteredKeys.has(selectedKey) && selectedMasterItem) {
- html += `<option value="${esc(selectedKey)}" selected>${fmtOpt(selectedMasterItem)}</option>`;
- }
- html += filteredItems.map(it => {
+}
+
+function precomputeMultiOptions(masterItems, filteredItems, targetMode = 'CONT') {
+ const masterMap = new Map();
+ for (let i = 0; i < masterItems.length; i++) {
+ const it = masterItems[i];
  const k = getMultiItemKey(it, targetMode);
- return `<option value="${esc(k)}" ${selectedKey === k ? 'selected' : ''}>${fmtOpt(it)}</option>`;
- }).join('');
+ if (!masterMap.has(k)) masterMap.set(k, it);
+ }
+ const filteredKeys = new Set();
+ const filteredEntries = filteredItems.map(it => {
+ const k = getMultiItemKey(it, targetMode);
+ filteredKeys.add(k);
+ return { key: k, escKey: esc(k), label: formatMultiOptionLabel(it, targetMode) };
+ });
+ return { masterMap, filteredKeys, filteredEntries };
+}
+
+function buildFilteredOptionsHtml(masterItems, filteredItems, selectedKey, targetMode = 'CONT', precomputed = null) {
+ const prep = precomputed || precomputeMultiOptions(masterItems, filteredItems, targetMode);
+ let html = '';
+ if (selectedKey && !prep.filteredKeys.has(selectedKey)) {
+ const selectedMasterItem = prep.masterMap.get(selectedKey);
+ if (selectedMasterItem) {
+ html += `<option value="${esc(selectedKey)}" selected>${formatMultiOptionLabel(selectedMasterItem, targetMode)}</option>`;
+ }
+ }
+ html += prep.filteredEntries.map(o => `<option value="${o.escKey}" ${selectedKey === o.key ? 'selected' : ''}>${o.label}</option>`).join('');
  return html;
 }
 
@@ -5344,6 +5614,7 @@ function getGabunganUniqueItems() {
 }
 
 function renderGabunganRows() {
+ _dirtyTabs.delete('gabungan');
  const masterItems = getGabunganUniqueItems();
  gabunganList.forEach((row, idx) => {
  const resolved = resolveRowItem(row, masterItems, 'CONT');
@@ -5383,11 +5654,12 @@ function renderGabunganRows() {
  picksEl.innerHTML = '';
  }
 
+ const gabOptPrep = precomputeMultiOptions(masterItems, filtered, 'CONT');
  document.getElementById('gabunganRows').innerHTML = gabunganList.map((row, rIdx) => {
  return `
  <div class="mix-row">
  <select class="cat-select" onchange="onGabunganRowSelect(${rIdx}, this.value)">
- ${buildFilteredOptionsHtml(masterItems, filtered, row.key, 'CONT')}
+ ${buildFilteredOptionsHtml(masterItems, filtered, row.key, 'CONT', gabOptPrep)}
  </select>
  <input type="number" class="cat-num" value="${row.qty}" min="1" oninput="gabunganList[${rIdx}].qty=parseInt(this.value)||0;recalcGabungan()" onchange="gabunganList[${rIdx}].qty=parseInt(this.value)||0;recalcGabungan()">
  <button type="button" class="btn-del" onclick="gabunganList.splice(${rIdx},1);renderGabunganRows()">&times;</button>
@@ -5422,6 +5694,7 @@ function quickPickGabunganByKey(itemKey) {
 }
 
 function clearGabunganSearch() {
+ cancelAllSearchDebounces();
  document.getElementById('gabSearch').value = '';
  renderGabunganRows();
 }
@@ -5447,6 +5720,7 @@ function getCampuranUniqueFiltered() {
 }
 
 function renderCampuranRows() {
+ _dirtyTabs.delete('campuran');
  const { masterItems, targetMode, q, filtered } = getCampuranUniqueFiltered();
  campuranList.forEach((row, idx) => {
  const resolved = resolveRowItem(row, masterItems, targetMode);
@@ -5484,11 +5758,12 @@ function renderCampuranRows() {
  picksEl.innerHTML = '';
  }
 
+ const mixOptPrep = precomputeMultiOptions(masterItems, filtered, targetMode);
  document.getElementById('campuranRows').innerHTML = campuranList.map((row, rIdx) => {
  return `
  <div class="mix-row">
  <select class="cat-select" onchange="onCampuranRowSelect(${rIdx}, this.value)">
- ${buildFilteredOptionsHtml(masterItems, filtered, row.key, targetMode)}
+ ${buildFilteredOptionsHtml(masterItems, filtered, row.key, targetMode, mixOptPrep)}
  </select>
  <input type="number" class="cat-num" value="${row.qty}" min="1" oninput="campuranList[${rIdx}].qty=parseInt(this.value)||0;recalcCampuran()" onchange="campuranList[${rIdx}].qty=parseInt(this.value)||0;recalcCampuran()">
  <button type="button" class="btn-del" onclick="campuranList.splice(${rIdx},1);renderCampuranRows()">&times;</button>
@@ -5523,6 +5798,7 @@ function quickPickCampuranByKey(itemKey) {
 }
 
 function clearCampuranSearch() {
+ cancelAllSearchDebounces();
  document.getElementById('mixSearch').value = '';
  renderCampuranRows();
 }
@@ -5752,6 +6028,9 @@ function normMatchToken(s) {
 }
 
 function getActualTruckBadgesForRecord(r) {
+ if (!r) return [];
+ if (_aoTruckBadgesCache.has(r)) return _aoTruckBadgesCache.get(r);
+
  const maxMap = { t1: 0, t3: 0, t5: 0, t10: 0, tr20: 0, tr40: 0 };
  const applyTruckObj = (tObj) => {
  if (!tObj) return;
@@ -5768,25 +6047,28 @@ function getActualTruckBadgesForRecord(r) {
  const rCodeNorm = normMatchToken(r.code);
  const rArtNorm = normMatchToken(r.article);
  const rSizeNorm = normSizeKey(r.size);
+ const idx = getAoIndex();
+ const codeHits = rCodeNorm.length >= 4 ? (idx.byCode.get(rCodeNorm) || []) : [];
+ const artHits = rArtNorm ? (idx.byArt.get(rArtNorm) || []) : [];
 
- articleOutRecords.forEach(ao => {
- const aoCodeNorm = normMatchToken(ao.code);
- const aoArtNorm = normMatchToken(ao.article);
- const aoSizeNorm = normSizeKey(ao.size);
-
- const codeMatch = rCodeNorm && aoCodeNorm && rCodeNorm.length >= 4 && rCodeNorm === aoCodeNorm;
- const artMatch = rArtNorm && aoArtNorm && rArtNorm === aoArtNorm;
- const sizeMatch = !rSizeNorm || !aoSizeNorm || rSizeNorm === aoSizeNorm;
-
+ const checkEntry = (entry) => {
+ const codeMatch = rCodeNorm && entry.codeNorm && rCodeNorm.length >= 4 && rCodeNorm === entry.codeNorm;
+ const artMatch = rArtNorm && entry.artNorm && rArtNorm === entry.artNorm;
+ const sizeMatch = !rSizeNorm || !entry.sizeNorm || rSizeNorm === entry.sizeNorm;
  if (codeMatch || (artMatch && sizeMatch)) {
- applyTruckObj(ao.trucks);
+ applyTruckObj(entry.ao.trucks);
  }
- });
+ };
+
+ for (let i = 0; i < codeHits.length; i++) checkEntry(codeHits[i]);
+ for (let i = 0; i < artHits.length; i++) checkEntry(artHits[i]);
  }
 
- return CATALOG_TRUCK_DEFS
+ const result = CATALOG_TRUCK_DEFS
  .filter(td => maxMap[td.key] > 0)
  .map(td => ({ key: td.key, label: td.label, qty: maxMap[td.key] }));
+ _aoTruckBadgesCache.set(r, result);
+ return result;
 }
 
 function sendCatalogItemToGabungan(idx) {
@@ -5851,6 +6133,7 @@ function hasFabricationDimNote(r) {
 }
 
 function renderCatalog() {
+ _dirtyTabs.delete('katalog');
  const q = document.getElementById('catSearch').value.toLowerCase().trim();
  const tokens = q ? q.split(/\s+/) : [];
  const art = document.getElementById('catArticleFilter').value;
@@ -6065,6 +6348,7 @@ function onLoriSizeChange() {
 }
 
 function resetLoriFilters() {
+ cancelAllSearchDebounces();
  const s = document.getElementById('loriSearch');
  const a = document.getElementById('loriArticleSelect');
  const sz = document.getElementById('loriSizeSelect');
@@ -6379,6 +6663,7 @@ function evaluateTruckRecommendation(artName, rows, qty, selectedSize = '', truc
 }
 
 function renderLoriSearch() {
+ _dirtyTabs.delete('lori');
  const qEl = document.getElementById('loriSearch');
  const artEl = document.getElementById('loriArticleSelect');
  const sizeEl = document.getElementById('loriSizeSelect');
@@ -6496,27 +6781,28 @@ function renderLoriSearch() {
  return;
  }
 
+ const aoIdx = getAoIndex();
  const getBaselineForRecord = (rec) => {
  if (!rec || isMuatanAsasRow(rec)) return null;
+ if (_aoBaselineCache.has(rec)) return _aoBaselineCache.get(rec);
  const artNorm = normMatchToken(rec.article);
+ const baseList = artNorm ? (aoIdx.baseByArt.get(artNorm) || []) : [];
+ if (!baseList.length) {
+ _aoBaselineCache.set(rec, null);
+ return null;
+ }
  const sizeNorm = normSizeKey(rec.size);
- const exactMatches = articleOutRecords.filter(x =>
- isMuatanAsasRow(x) &&
- normMatchToken(x.article) === artNorm &&
- (!sizeNorm || !normSizeKey(x.size) || normSizeKey(x.size) === sizeNorm)
- );
- const pool = exactMatches.length > 0
- ? exactMatches
- : articleOutRecords.filter(x => isMuatanAsasRow(x) && normMatchToken(x.article) === artNorm);
- if (!pool.length) return null;
+ const exactMatches = baseList.filter(e => !sizeNorm || !e.sizeNorm || e.sizeNorm === sizeNorm);
+ const pool = exactMatches.length > 0 ? exactMatches : baseList;
  const caps = {};
  TRUCK_META.forEach(tm => { caps[tm.key] = 0; });
- pool.forEach(b => {
+ pool.forEach(e => {
  TRUCK_META.forEach(tm => {
- const v = b.trucks ? (b.trucks[tm.key] || 0) : 0;
+ const v = e.ao.trucks ? (e.ao.trucks[tm.key] || 0) : 0;
  if (v > caps[tm.key]) caps[tm.key] = v;
  });
  });
+ _aoBaselineCache.set(rec, caps);
  return caps;
  };
 
@@ -6816,6 +7102,7 @@ async function saveCustomRecord() {
  customRecords.unshift(recordObj);
  }
  localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRecords));
+ invalidateCatalogCache();
  rebuildArticleOutRecords();
  closeCustomModal();
  refreshAllViews();
@@ -6880,6 +7167,7 @@ async function saveCustomRecord() {
 function deleteCustomRecord(id) {
  customRecords = customRecords.filter(r => r.id !== id);
  localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRecords));
+ invalidateCatalogCache();
  rebuildArticleOutRecords();
  refreshAllViews();
  showToast('Rekod dipadam.');
@@ -6888,6 +7176,7 @@ function deleteCustomRecord(id) {
 function openBackupModal() {
  document.getElementById('jsonImportText').value = '';
  document.getElementById('backupModal').classList.add('open');
+ ensureXlsxLoaded().catch(() => {});
 }
 
 function closeBackupModal() {
@@ -7006,6 +7295,7 @@ function processImportedJson(rawText) {
  }
  });
  localStorage.setItem(CUSTOM_KEY, JSON.stringify(customRecords));
+ invalidateCatalogCache();
  rebuildArticleOutRecords();
  closeBackupModal();
  refreshAllViews();
