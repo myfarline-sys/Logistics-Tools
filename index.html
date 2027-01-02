@@ -3021,9 +3021,9 @@ function doPost(e) {
  </div>
  <div style="margin-top:6px;display:flex;gap:6px;">
  <select id="aiGeminiModelInput" class="form-input" style="padding:7px 9px;font-size:12px;background:#fff;width:175px;">
- <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Terkini)</option>
- <option value="gemini-2.5-flash">gemini-2.5-flash</option>
- <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+ <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Terkini)</option>
+ <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+ <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Legasi)</option>
  </select>
  <button type="button" class="btn-sm-card blue-tint" style="padding:7px 10px;white-space:nowrap;" onclick="saveAiGeminiKey()">Simpan Key</button>
  </div>
@@ -7775,6 +7775,7 @@ function showToast(msg) {
 /* AI Quick Ask V7.0 with Log Kombinasi & Pallet Standards Integration */
 const AI_GEMINI_KEY_STORAGE = 'solmax_v5_20_gemini_api_key';
 const AI_GEMINI_MODEL_STORAGE = 'solmax_v5_20_gemini_model';
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 let lastAiDraftWaText = '';
 
 function getSavedGeminiApiKey() {
@@ -7783,8 +7784,8 @@ function getSavedGeminiApiKey() {
 
 function getSavedGeminiModel() {
  const saved = (localStorage.getItem(AI_GEMINI_MODEL_STORAGE) || '').trim();
- const allowed = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
- return allowed.includes(saved) ? saved : 'gemini-2.5-flash-lite';
+ const allowed = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite'];
+ return allowed.includes(saved) ? saved : DEFAULT_GEMINI_MODEL;
 }
 
 function updateAiKeyStatusUI() {
@@ -7809,7 +7810,7 @@ function saveAiGeminiKey() {
  const inp = document.getElementById('aiGeminiKeyInput');
  const modInp = document.getElementById('aiGeminiModelInput');
  const val = inp ? inp.value.trim() : '';
- const modVal = modInp ? modInp.value.trim() : 'gemini-2.5-flash-lite';
+ const modVal = modInp ? modInp.value.trim() : DEFAULT_GEMINI_MODEL;
 
  if (!val) {
  localStorage.removeItem(AI_GEMINI_KEY_STORAGE);
@@ -8100,7 +8101,7 @@ function formatAiMarkdownToHtml(rawText) {
 
 async function callGeminiQuickAsk(promptText) {
  const apiKey = getSavedGeminiApiKey();
- const modelName = getSavedGeminiModel();
+ let modelName = getSavedGeminiModel();
  const snap = getAppWideSnapshot();
  let ctxData = '';
  if (snap.activeTab === 'anggaran') ctxData = `Dimensi ${snap.L}x${snap.W}x${snap.H}m, GW/unit ${snap.gwUnit}kg, Kontena ${snap.contLabel}, 40'HC=${snap.pcs40}, 20'=${snap.pcs20}, Baki L=${snap.remL}, W=${snap.remW}, H=${snap.remH}`;
@@ -8282,20 +8283,34 @@ async function callGeminiQuickAsk(promptText) {
 
  const systemPrompt = `Anda pembantu logistik pakar gudang Solmax Senawang. Jawab dalam Bahasa Melayu yang ringkas, tepat, teratur, dan mudah dibaca pada skrin telefon. Konteks UI semasa: ${ctxData}.${matchedData}\n\nArahan DALAMAN (JANGAN SALIN AYAT INI KE DALAM JAWAPAN):\n- Utamakan data kapasiti sebenar ('Log Kombinasi', 'kapasiti_lori_sebenar', 'kontena_20', 'kontena_40hc', dan Pil Kapasiti UI) sebelum menyemak berat.\n- Jika rekod kapasiti lori tiada ('Tiada rekod kuantiti lori'), tulis "Tiada rekod kapasiti lori dalam data" dan jangan menganggar had maksimum roll sendiri.\n- Apabila rekod kapasiti lori wujud dan kuantiti melebihi kapasiti lori lebih kecil, nyatakan kedua-dua pilihan jika sesuai: (a) 1 lori lebih besar yang muat 1 trip (cth: Treler 40'), DAN (b) alternatif gabungan 2 lori berbeza atau sama berdasarkan data sebenar (cth: 1 x Lori 3 Tan + 1 x Lori 10 Tan).\n- Jangan guna peraturan PVD (22 roll/pallet atau 440 roll) untuk roll PET/KE/ENM/AD kecuali soalan menyebut PVD atau pallet.\n- Gunakan FORMAT TETAP berikut setiap kali:\n**Semakan Rekod:**\n- [Kod/Saiz/Tarikh & kapasiti sebenar jika ada, atau "Tiada rekod kapasiti lori dalam data"]\n**Status Muatan:**\n- [Kuantiti & semakan muatan / berat seunit / Berat Keseluruhan jika gw_kg wujud, atau "Tiada data gw_kg"]\n**Cadangan Kenderaan:**\n- [Cadangan lori utama 1 trip & alternatif gabungan 2 lori jika berkenaan, serta semakan had berat]`;
 
- const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
- const resp = await fetchWithTimeout(url, {
+ const payloadBody = JSON.stringify({
+ contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\nSoalan: ${promptText}` }] }]
+ });
+ const sendGeminiReq = targetModel => fetchWithTimeout(
+ `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(targetModel)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+ {
  method: 'POST',
  headers: { 'Content-Type': 'application/json' },
- body: JSON.stringify({
- contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\nSoalan: ${promptText}` }] }]
- })
- }, 12000);
+ body: payloadBody
+ },
+ 20000
+ );
+
+ let resp = await sendGeminiReq(modelName);
+ if (resp.status === 404 && modelName !== DEFAULT_GEMINI_MODEL) {
+ modelName = DEFAULT_GEMINI_MODEL;
+ resp = await sendGeminiReq(modelName);
+ if (resp.ok) {
+ safeSetItem(AI_GEMINI_MODEL_STORAGE, modelName);
+ updateAiKeyStatusUI();
+ }
+ }
 
  if (!resp.ok) {
  let errDetails = '';
  try { const errData = await resp.json(); errDetails = errData.error ? errData.error.message : JSON.stringify(errData); } catch (e) {}
  if (resp.status === 404) {
- throw new Error(`Ralat 404: Model <strong>${esc(modelName)}</strong> tidak dijumpai. <br><em style="color:#b91c1c;">(Mesej API: ${esc(errDetails)})</em><br>Pastikan anda pilih model terkini <strong>gemini-2.5-flash-lite</strong>.`);
+ throw new Error(`Ralat 404: Model <strong>${esc(modelName)}</strong> tidak dijumpai. <br><em style="color:#b91c1c;">(Mesej API: ${esc(errDetails)})</em><br>Pastikan anda pilih model terkini <strong>${DEFAULT_GEMINI_MODEL}</strong>.`);
  } else if (resp.status === 400) {
  throw new Error(`Ralat 400: API Key tidak sah atau sambungan gagal. <br><em style="color:#b91c1c;">(Mesej API: ${esc(errDetails)})</em>`);
  } else {
@@ -8303,9 +8318,11 @@ async function callGeminiQuickAsk(promptText) {
  }
  }
  const data = await resp.json();
- let reply = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]
- ? data.candidates[0].content.parts[0].text
- : '';
+ const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && Array.isArray(data.candidates[0].content.parts)
+ ? data.candidates[0].content.parts
+ : [];
+ let reply = parts.filter(p => p && typeof p.text === 'string' && !p.thought).map(p => p.text).join('').trim()
+ || (parts[0] && typeof parts[0].text === 'string' ? parts[0].text : '');
  if (!reply) throw new Error('Tiada respons teks');
  reply = reply
  .split(/\r?\n/)
